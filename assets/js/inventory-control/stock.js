@@ -1,15 +1,7 @@
-/**
- * assets/js/inventory-control/stock.js — Tabel Stock, modal Tambah/Edit, auto-fill Min Stock, simpan asset
- * Bagian 5/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= STOCK TABLE (SUBMENU 2) =================
   function renderStockTable() {
     const tbody = document.getElementById('stockBody');
     const stockData = getStockData();
-    const canEdit = !!window.__authCanDelete; // dipakai bareng sama hak admin (nambah/edit/hapus Asset)
+    const canEdit = !!window.__authCanDelete;
     document.getElementById('btnAddAsset').style.display = canEdit ? '' : 'none';
     document.getElementById('btnImportStock').style.display = canEdit ? '' : 'none';
     document.getElementById('btnBulkTemplate').style.display = canEdit ? '' : 'none';
@@ -52,7 +44,6 @@
 
   function openAssetModal(id) {
     if (!window.__authCanDelete) { showToast('🚫 ' + t('inv.err.noAccessEditStock'), 'err'); return; }
-    // Asset baru wajib pilih dari Master — kalau Master masih kosong, arahin dulu ke tab Master
     if (!id && !Object.keys(getAssetMasterData()).length) {
       showToast(t('inv.err.masterEmpty'), 'err', 6000);
       switchInvSubmenu('assetMaster');
@@ -60,7 +51,7 @@
     }
     document.getElementById('assetModalMsg').innerText = '';
     document.getElementById('assetModalId').value = id || '';
-    minStockTouched = false; // reset auto-fill tiap kali modal dibuka
+    minStockTouched = false;
     const stockData = getStockData();
     if (id && stockData[id]) {
       const a = stockData[id];
@@ -73,8 +64,6 @@
       document.getElementById('assetQtyInput').value = a.qty != null ? a.qty : '';
       document.getElementById('assetMinStockInput').value = a.minStock != null ? a.minStock : '';
       document.getElementById('assetNoteInput').value = a.note || '';
-      // Kalau minStock yang lagi kesimpen BEDA dari hasil hitungan 35% Qty, anggap
-      // sebelumnya udah pernah di-override manual → jangan auto-timpa pas Qty diubah lagi.
       minStockTouched = (a.qty != null && a.minStock != null && Number(a.minStock) !== calcSuggestedMinStock(Number(a.qty)));
     } else {
       document.getElementById('assetModalTitle').innerText = '➕ Tambah Asset Baru';
@@ -95,10 +84,7 @@
     document.getElementById('assetModalBackdrop').classList.remove('open');
   }
 
-  // ================= AUTO-FILL MIN STOCK (35% dari Qty) =================
-  // Minim  : Qty <35% dari Qty yang diisi saat asset dibuat/di-set → auto Min Stock = 35% Qty
-  // Aman   : selama qty aktual masih >35% dari angka itu, status Stock dianggap aman
-  let minStockTouched = false; // true kalau user udah ngetik manual di kolom Min Stock
+  let minStockTouched = false;
 
   function calcSuggestedMinStock(qty) {
     if (isNaN(qty) || qty <= 0) return 0;
@@ -125,15 +111,10 @@
   });
 
   document.getElementById('assetMinStockInput').addEventListener('input', function () {
-    minStockTouched = true; // user override manual, auto-fill berhenti nimpa
+    minStockTouched = true;
   });
 
-  // Normalisasi nama buat deteksi dobel: huruf kecil, spasi berlebih dirapihin
-  // Kunci pembanding nama: huruf kecil + buang spasi, strip, underscore & kurung, jadi
-  // 'Pink( 4,8' dan 'Pink ( 4,8' dianggap SAMA (deteksi dobel lebih ketat).
   function normalizeAssetName(n) { return String(n || '').toLowerCase().replace(/[\s\-\u2013\u2014_()]+/g, '').trim(); }
-  // Rapihin format nama sebelum disimpan (spasi dobel, " - " konsisten, spasi sebelum "(").
-  // Sengaja TIDAK Title Case biar satuan kayak "mm", "x", "AWB" nggak rusak.
   function cleanAssetName(n) {
     return String(n || '')
       .replace(/\s+/g, ' ')
@@ -159,19 +140,16 @@
     if (!name) { msgEl.className = 'form-msg err'; msgEl.innerText = t('inv.err.assetNameRequired'); return; }
     if (isNaN(qty) || qty < 0) { msgEl.className = 'form-msg err'; msgEl.innerText = t('inv.err.qtyInvalid'); return; }
 
-    // Cegah nama asset dobel (baik tambah baru maupun ganti nama jadi nama yang udah ada)
     const stockNow = getStockData();
     const normNew = normalizeAssetName(name);
     const dupId = Object.keys(stockNow).find(function (k) { return k !== id && normalizeAssetName(stockNow[k].name) === normNew; });
     if (dupId) { msgEl.className = 'form-msg err'; msgEl.innerText = t('inv.err.assetDuplicate', { name: stockNow[dupId].name }); return; }
 
-    // Nama wajib ada di Master Nama Asset (kecuali edit data lama yang namanya gak diubah)
     const oldNormName = (id && stockNow[id]) ? normalizeAssetName(stockNow[id].name) : null;
     if (!findMasterByName(name) && oldNormName !== normNew) {
       msgEl.className = 'form-msg err'; msgEl.innerText = t('inv.err.assetNotInMaster', { name: name }); return;
     }
 
-    // Cegah klik Simpan 2x yang bikin 2 data kesimpen
     if (window.__assetSaving) return;
     window.__assetSaving = true;
 
@@ -182,8 +160,6 @@
     const payload = {
       name: name, category: category, unit: unit, qty: qty, minStock: minStock, note: note,
       updatedAt: Date.now(), updatedBy: window.__authUserEmail || '-',
-      // createdAt/createdBy dipakai buat "Riwayat Pemakaian per Item" (kapan asset ini pertama ditambahin).
-      // Kalau edit data lama yang belum punya createdAt, dianggap "ditambahin" pas edit ini biar tetep ada catatannya.
       createdAt: (oldData && oldData.createdAt) || Date.now(),
       createdBy: (oldData && oldData.createdBy) || window.__authUserEmail || '-'
     };
