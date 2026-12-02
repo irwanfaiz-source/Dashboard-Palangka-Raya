@@ -1,11 +1,9 @@
-// Skenario karakterisasi askAgent(). Tiap skenario: { name, question, image?, history?, state?, model?, classify?, responses[] }
 const okResp = (obj, model) => ({ text: JSON.stringify({ candidates: [{ content: { parts: [{ text: typeof obj === "string" ? obj : JSON.stringify(obj) }] } }], ...(model ? { modelUsed: model } : {}) }) });
 const rawResp = (text, model) => ({ text: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }], ...(model ? { modelUsed: model } : {}) }) });
 const IMG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==";
 const GOOD = (lines = ["jawaban uji"]) => okResp({ replyLines: lines, attachedUnits: [] });
 
 export const SCENARIOS = [
-  // ---------- pemilihan mode / prompt ----------
   { name: "mode-ringan: obrolan santai", question: "bro makasih ya", responses: [GOOD()] },
   { name: "mode-inbound: report late arrival", question: "report late arrival hari ini", responses: [GOOD()] },
   { name: "mode-inbound: convoy", question: "ada convoy gak hari ini bro", responses: [GOOD()] },
@@ -24,7 +22,6 @@ export const SCENARIOS = [
   { name: "gambar + teks modul (bukan antrian)", question: "stock menipis di gambar ini?", image: IMG, responses: [GOOD()] },
 
 
-  // ---------- BARU: panduan operasional Rest Time + kata kunci Rest/Pre-Work ----------
   { name: "panduan: cara scan check in (murni)", question: "gimana cara scan check in di rest time", responses: [GOOD()] },
   { name: "panduan: kenapa check in diblok pre-work", question: "kenapa check in diblok pre-work", responses: [GOOD()] },
   { name: "panduan: perintah /panduan", question: "Jelasin cara pakai Rest Time & Asset Usage Monitoring", responses: [GOOD()] },
@@ -37,7 +34,6 @@ export const SCENARIOS = [
   { name: "kata kunci baru: double scan / wrong device", question: "kenapa muncul wrong device sama double scan", responses: [GOOD()] },
   { name: "kata kunci baru: clock in raw staff", question: "clock in raw staff profile kok kosong", responses: [GOOD()] },
 
-  // ---------- klasifikasi AI (fallback) ----------
   { name: "fallback-AI: dipanggil, hasil [outbound]", question: "kasih rekap ringkas dong", classify: ["outbound"], responses: [GOOD()] },
   { name: "fallback-AI: dipanggil, hasil 2 modul", question: "kasih rekap ringkas dong", classify: ["inventory_control", "performance_bagger"], responses: [GOOD()] },
   { name: "fallback-AI: dipanggil, hasil kosong -> mode lengkap", question: "kasih rekap ringkas dong", classify: [], responses: [GOOD()] },
@@ -45,7 +41,6 @@ export const SCENARIOS = [
   { name: "fallback-AI: tidak dipanggil karena regex sudah ketemu", question: "rekap stock menipis", classify: ["outbound"], responses: [GOOD()] },
   { name: "fallback-AI: error -> askAgent melempar (di luar try)", question: "kasih rekap ringkas dong", classifyThrows: "classify gagal", responses: [GOOD()] },
 
-  // ---------- panggilan API: format & parsing ----------
   { name: "api: JSON bersih, model proxy dilaporkan", question: "halo", responses: [okResp({ replyLines: ["a", "", "b"], attachedUnits: ["T1"] }, "gemini-3-flash")] },
   { name: "api: pakai pilihan dropdown, proxy ganti model", question: "halo", model: "gemini-3.5-flash", responses: [okResp({ replyLines: ["ok"], attachedUnits: [] }, "gemini-3.1-flash-lite")] },
   { name: "api: tanpa elemen #modelSelect", question: "halo", noModelSelect: true, responses: [GOOD()] },
@@ -73,14 +68,12 @@ export const SCENARIOS = [
   { name: "api: fetch gagal (jaringan)", question: "halo", responses: [{ reject: "Failed to fetch" }] },
   { name: "api: gagal di percobaan ke-2 (jaringan) setelah parse gagal", question: "halo", responses: [rawResp("rusak"), { reject: "putus di tengah" }] },
 
-  // ---------- aksi tulis ----------
   { name: "aksi: inventoryAction -> kartu konfirmasi", question: "pakai 2 lakban", responses: [okResp({ replyLines: ["siap"], attachedUnits: [], inventoryAction: { type: "usage", items: [{ assetName: "Lakban", qty: 2 }] } })] },
   { name: "aksi: inventoryAction items kosong -> tidak ada kartu", question: "halo", responses: [okResp({ replyLines: ["x"], inventoryAction: { type: "usage", items: [] } })] },
   { name: "aksi: restAction -> kartu konfirmasi", question: "break in OPS1", responses: [okResp({ replyLines: ["ok"], restAction: { type: "edit", opsId: "OPS1", timestamp: "08:30" } })] },
   { name: "aksi: restAction tanpa opsId -> tidak ada kartu", question: "halo", responses: [okResp({ replyLines: ["ok"], restAction: { type: "edit" } })] },
   { name: "aksi: dua-duanya", question: "halo", responses: [okResp({ replyLines: ["ok"], inventoryAction: { items: [{ a: 1 }] }, restAction: { type: "t", opsId: "O" } })] },
 
-  // ---------- riwayat & gambar ----------
   { name: "riwayat: > 12 pesan dipangkas, campur gambar & asisten", question: "lanjut dong",
     history: Array.from({ length: 16 }, (_, i) => i % 3 === 0
       ? { role: "user", content: [{ type: "text", text: "teks " + i }, { type: "image_url", image_url: { url: IMG } }], hasImage: true }
