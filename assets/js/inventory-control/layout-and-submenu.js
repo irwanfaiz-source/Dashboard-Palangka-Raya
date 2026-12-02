@@ -1,6 +1,3 @@
-
-
-  // Bikin tabel di tab Stock / Audit Log / Master Nama Asset memanjang sampai bawah layar
   function fitTableToBottom() {
     const panel = document.querySelector('.inv-panel.active.fit-bottom');
     document.body.classList.toggle('fit-page', !!panel);
@@ -41,9 +38,6 @@
     if (tab === 'dashboard' && monthlyTrendChart) monthlyTrendChart.resize();
   }
 
-  // Render ulang ketiga Sub Menu (Log Activity / Highlight / Stock) pakai data
-  // Facility yang lagi aktif. Dipanggil tiap pindah Facility/Sub Menu, dan tiap
-  // ada data baru masuk dari Firebase buat Facility yang lagi aktif.
   function renderForCurrentFacility() {
     updateUsageFormVisibility();
     populateAssetSelect();
