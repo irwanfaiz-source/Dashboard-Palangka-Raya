@@ -1,5 +1,3 @@
-// Tes komponen SIDEBAR UTAMA (assets/js/app-sidebar.js + assets/css/app-sidebar.css).
-// Jalankan:  cd tools && npm install && cd .. && node tools/tests/app-sidebar.test.mjs
 import fs from "fs";
 import assert from "assert";
 import { fileURLToPath } from "url";
@@ -24,7 +22,6 @@ function mount(mod, lang = "id") {
 const txt = (n) => n.textContent.replace(/\s+/g, " ").trim();
 const $$ = (w, sel) => [...w.document.querySelectorAll(sel)];
 
-// ---------- 1) struktur untuk tiap modul ----------
 const SUBTITLE = { "rest-time": "Rest Time Monitoring", "performance-bagger": "Performance Bagger", "inbound": "Inbound", "outbound": "Outbound Monitoring", "inventory-control": "Inventory Control" };
 const ICON = { "rest-time": "⏳", "performance-bagger": "🏆", "inbound": "🚚", "outbound": "📦", "inventory-control": "🗃️" };
 for (const mod of MODS) {
@@ -37,7 +34,6 @@ for (const mod of MODS) {
   ok(groups.join() === "Productivity,Inbound,OutboundMonitoring,SOC", `${mod}: 4 grup berurutan`);
   ok($$(w, ".app-sidebar-group-label.collapsed").length === 4 && $$(w, ".app-sidebar-group.collapsed").length === 4, `${mod}: semua grup awalnya tertutup`);
 
-  // link ke modul lain: ada, ber-id, href benar; modul sendiri: aktif & tanpa id (atau diganti sub menu)
   const allLinks = $$(w, "a.app-sidebar-link");
   const hrefs = allLinks.map((a) => a.getAttribute("href"));
   const others = MODS.filter((m) => m !== mod).map((m) => m + ".html");
@@ -56,18 +52,15 @@ for (const mod of MODS) {
     const self = allLinks.filter((a) => a.getAttribute("href") === mod + ".html");
     ok(self.length === 1 && self[0].classList.contains("active") && !self[0].id, `${mod}: link modul sendiri aktif & tanpa id`);
   }
-  // footer
   ok($$(w, "#appLangSelect option").map((o) => o.value).join() === "id,en,ja,zh" && $$(w, "#appLangSelect")[0].getAttribute("onchange") === "setAppLanguage(this.value)", `${mod}: dropdown bahasa`);
   ok(nav.querySelector(".app-sidebar-feedback-btn").getAttribute("onclick") === "openFeedbackBoard()" && $$(w, ".app-sidebar-footer button").pop().getAttribute("onclick") === "logoutApp()", `${mod}: tombol Saran & Logout`);
   w.close();
 }
 
-// ---------- 2) terjemahan 4 bahasa: sama dengan kamus OUTBOUND (sumber utama) ----------
 const code = read("assets/js/outbound/i18n.js");
 const ast = acorn.parse(code, { ecmaVersion: "latest", sourceType: "script", allowReturnOutsideFunction: true });
 const dn = ast.body.find((x) => x.type === "VariableDeclaration" && x.declarations[0].id.name === "APP_I18N");
 const OB = new JSDOM("", { runScripts: "outside-only" }).window.eval(code.slice(dn.start, dn.end).replace(/^const /, "var ") + ";APP_I18N");
-// link.inbound: modul ini sekarang "Inbound Tracking" -> sumbernya kamus INBOUND (kunci sidebar.link.inboundTracking), bukan Outbound
 const icode = read("assets/js/inbound/i18n.js");
 const iast = acorn.parse(icode, { ecmaVersion: "latest", sourceType: "script", allowReturnOutsideFunction: true });
 const idn = iast.body.find((x) => x.type === "VariableDeclaration" && x.declarations[0].id.name === "APP_I18N");
@@ -81,7 +74,6 @@ for (const lang of LANGS) {
   w.close();
 }
 
-// ---------- 3) ganti bahasa: label komponen ikut berganti, label sub menu milik modul tidak disentuh ----------
 {
   const w = mount("inventory-control", "id");
   w.eval("I18n.configure({ lookup: function () { return undefined; } });");
@@ -97,7 +89,7 @@ for (const lang of LANGS) {
   ok(txt(w.document.querySelector("#navToInbound")).includes("Tracking") && !/LH Tracking/.test(txt(w.document.querySelector("#navToInbound"))), "ganti ke en: label link Inbound = Tracking");
   w.close();
 }
-{ // bahasa tersimpan dipakai saat mount; tanpa engine i18n tetap Indonesia
+{
   const w = mount("inbound", "zh");
   ok(txt(w.document.querySelector(".app-sidebar-subtitle")) === OB["sidebar.group.inbound"].zh, "mount memakai bahasa tersimpan (zh)");
   w.close();
@@ -106,7 +98,6 @@ for (const lang of LANGS) {
   ok(txt(dom.window.document.querySelector(".app-sidebar-subtitle")) === "Inbound", "tanpa I18n: teks Indonesia, tidak error");
 }
 
-// ---------- 4) perilaku grup & drawer ----------
 {
   const w = mount("outbound");
   w.eval("toggleSidebarGroup('SOC')");
@@ -117,7 +108,7 @@ for (const lang of LANGS) {
   ok($$(w, ".app-sidebar-group-label:not(.collapsed)").length === 2, "setSidebarGroupCollapsed(false) membuka grup");
   w.eval("collapseAllSidebarGroups()");
   ok($$(w, ".app-sidebar-group-label.collapsed").length === 4, "collapseAllSidebarGroups menutup semua");
-  w.eval("toggleSidebarGroup('tidak-ada'); setSidebarGroupCollapsed('tidak-ada', true)"); pass++; // tidak error
+  w.eval("toggleSidebarGroup('tidak-ada'); setSidebarGroupCollapsed('tidak-ada', true)"); pass++;
   w.eval("toggleAppSidebar()");
   ok(w.document.getElementById("appSidebar").classList.contains("open") && w.document.getElementById("appSidebarBackdrop").classList.contains("open"), "toggleAppSidebar membuka drawer + backdrop");
   w.eval("toggleAppSidebar()");
@@ -125,7 +116,7 @@ for (const lang of LANGS) {
   ok(w.document.querySelector(".app-sidebar-header button").getAttribute("onclick") === "toggleAppSidebar()", "tombol ✕ header menutup drawer");
   w.close();
 }
-{ // nav/backdrop dibuat otomatis kalau belum ada; mount ulang aman; modul tak dikenal -> error jelas
+{
   const w = new JSDOM("<body></body>", { runScripts: "outside-only" }).window;
   w.eval(read("assets/js/app-sidebar.js"));
   w.eval("AppSidebar.mount({ module: 'rest-time' }); AppSidebar.mount({ module: 'rest-time' });");
@@ -134,7 +125,6 @@ for (const lang of LANGS) {
   ok(/modul tidak dikenal: xyz/.test(msg), "modul tak dikenal -> error jelas");
 }
 
-// ---------- 5) konsistensi dengan HTML tiap halaman ----------
 for (const mod of MODS) {
   const html = read(`${mod}.html`);
   ok(html.includes('<nav class="app-sidebar" id="appSidebar"></nav>') && !/app-sidebar-link/.test(html.replace(/<script[\s\S]*?<\/script>/g, "")), `${mod}.html: hanya placeholder sidebar, tanpa markup salinan`);
@@ -144,11 +134,10 @@ for (const mod of MODS) {
   ok(iCss >= 0 && iCss < iMod, `${mod}.html: app-sidebar.css dimuat sebelum CSS modul`);
   const iJs = tags.indexOf("assets/js/app-sidebar.js"), iCfg = tags.indexOf(`assets/js/${mod}/app-sidebar-config.js`);
   const iEngine = tags.indexOf("assets/js/i18n-engine.js"), iBridge = tags.indexOf("assets/js/app-shell-bridge.js");
-  const firstOwn = tags.findIndex((t) => t.startsWith(`assets/js/${mod}/`) && !/(app-sidebar-config|tailwind-config)\.js$/.test(t)); // tailwind-config di <head> memang paling awal
+  const firstOwn = tags.findIndex((t) => t.startsWith(`assets/js/${mod}/`) && !/(app-sidebar-config|tailwind-config)\.js$/.test(t));
   ok(iEngine >= 0 && iEngine < iJs && iBridge < iJs && iJs < iCfg && iCfg < firstOwn, `${mod}.html: urutan engine < app-sidebar < config < skrip modul`);
   const modCss = read(`assets/css/${mod}.css`);
   ok(!/\.app-sidebar-(header|body|link|footer|group)/.test(modCss), `${mod}.css: tidak ada salinan aturan sidebar`);
-  // fungsi yang dipanggil sub menu benar-benar ada di skrip modul
   const cfg = read(`assets/js/${mod}/app-sidebar-config.js`);
   for (const fn of new Set([...cfg.matchAll(/onclick: "(\w+)\(/g)].map((m) => m[1]))) {
     const files = fs.readdirSync(fileURLToPath(new URL(`../../assets/js/${mod}/`, import.meta.url))).filter((f) => f.endsWith(".js"));
