@@ -1,33 +1,6 @@
-/**
- * assets/js/app-sidebar.js
- * ------------------------------------------------------------------
- * SIDEBAR UTAMA — satu komponen untuk semua modul. Desain & isinya mengikuti
- * sidebar Outbound (yang dulu paling baru); modul lain dulu menyalin markup-nya
- * sendiri-sendiri (±120–170 baris HTML + CSS per modul).
- *
- * Pemakaian: di HTML cukup <nav class="app-sidebar" id="appSidebar"></nav>, lalu
- * assets/js/<modul>/app-sidebar-config.js memanggil:
- *   AppSidebar.mount({ module: 'inbound' });
- * Modul yang punya sub menu sendiri (Outbound, Inventory Control) menambahkan
- *   submenu: [{ tab, icon, onclick, labelKey | (i18n + text), id?, active? }]
- * yang menggantikan link modul itu di grupnya.
- *
- * - Menambah/mengganti nama modul: ubah daftar MODULES di bawah (1 tempat).
- * - Terjemahan 4 bahasa (id/en/ja/zh) ada di TEXT di bawah, disalin dari kamus
- *   Outbound; komponen ini TIDAK bergantung pada kamus modul. Label ikut berganti
- *   saat bahasa diganti (lewat I18n.subscribe). Label sub menu milik modul (mis.
- *   inv.tab.*) tetap diterjemahkan kamus modul lewat atribut data-i18n.
- * - Link ke modul lain diteruskan ke app-shell lewat AppShellBridge
- *   (AppSidebar.bridgeLinks()). Semua grup awalnya tertutup.
- *
- * Fungsi global yang dipertahankan karena dipakai atribut onclick & kode modul:
- * toggleAppSidebar, toggleSidebarGroup, setSidebarGroupCollapsed, collapseAllSidebarGroups.
- */
 var AppSidebar = (function () {
   'use strict';
 
-  // Sumber teks: kamus Outbound, KECUALI link.inbound (kunci sidebar.link.inboundTracking di kamus Inbound:
-  // modul ini sekarang "Inbound Tracking", bukan lagi "LH Tracking & Forecast MP").
   var TEXT = {
     "group.productivity": { id: "Productivity", en: "Productivity", ja: "生産性", zh: "生产力" },
     "group.inbound": { id: "Inbound", en: "Inbound", ja: "インバウンド", zh: "入库" },
@@ -47,7 +20,6 @@ var AppSidebar = (function () {
     ['id', '🇮🇩 Bahasa Indonesia'], ['en', '🇬🇧 English'], ['ja', '🇯🇵 日本語'], ['zh', '🇨🇳 中文']
   ];
 
-  // Kunci = id tab di app-shell = nama file modul.
   var MODULES = {
     'rest-time':          { page: 'rest-time.html',          navId: 'navToRestTime',         icon: '⏳',  group: 'Productivity',       linkKey: 'link.restTime',   subtitleKey: 'link.restTime' },
     'performance-bagger': { page: 'performance-bagger.html', navId: 'navToPerformanceBagger', icon: '🏆', group: 'Productivity',       linkKey: 'link.perfBagger', subtitleKey: 'link.perfBagger' },
@@ -116,7 +88,6 @@ var AppSidebar = (function () {
       '<button onclick="logoutApp()">🚪 ' + label('logout.btn') + '</button></div>';
   }
 
-  // Ganti teks semua label milik komponen (tidak menyentuh label sub menu milik modul).
   function refreshLabels() {
     Array.prototype.forEach.call(document.querySelectorAll('#appSidebar [data-sb-text]'), function (el) {
       el.textContent = text(el.getAttribute('data-sb-text'));
@@ -147,7 +118,6 @@ var AppSidebar = (function () {
     return nav;
   }
 
-  // Daftar [idElemen, tab, submenu?] untuk AppShellBridge: link ke modul LAIN.
   function bridgeLinks() {
     return Object.keys(MODULES).filter(function (id) { return id !== currentModule; }).map(function (id) {
       var m = MODULES[id];
@@ -160,7 +130,6 @@ var AppSidebar = (function () {
   return { mount: mount, bridgeLinks: bridgeLinks, refreshLabels: refreshLabels, modules: function () { return MODULES; }, groups: function () { return GROUPS; }, text: text, current: function () { return currentModule; } };
 })();
 
-// ---- Fungsi global (dipakai atribut onclick & kode modul — jangan diganti namanya) ----
 
 function toggleAppSidebar() {
   document.getElementById('appSidebar').classList.toggle('open');
