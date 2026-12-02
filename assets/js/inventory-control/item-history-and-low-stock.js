@@ -1,14 +1,3 @@
-/**
- * assets/js/inventory-control/item-history-and-low-stock.js — Riwayat pemakaian per item & banner Low-Stock
- * Bagian 9/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= RIWAYAT PEMAKAIAN PER ITEM (Stock) =================
-  // Dipicu tombol "🕘 Riwayat" di tabel Stock. Nampilin kapan asset ditambahin,
-  // siapa yang paling sering minjem/minta (dihitung dari usageLogs), dan tabel
-  // riwayat pemakaian lengkap (Tanggal, Qty, Divisi, Diinput Oleh).
   function openItemHistoryModal(id) {
     const asset = getStockData()[id];
     document.getElementById('itemHistoryModalTitle').innerText = '🕘 ' + t('inv.modal.historyUsageTitleWithName', { name: (asset ? asset.name : id) });
@@ -19,7 +8,6 @@
     const logsArr = getLogsArr(currentFacility).filter(function (l) { return l.assetId === id; });
     logsArr.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
 
-    // Hitung siapa yang paling sering minjem/minta asset ini
     const countByEmail = {};
     logsArr.forEach(function (l) {
       const who = l.createdBy || '-';
@@ -57,9 +45,6 @@
     document.getElementById('itemHistoryModalBackdrop').classList.remove('open');
   }
 
-  // ================= LOW-STOCK BANNER (global) =================
-  // Dipanggil tiap Stock berubah (realtime dari Firebase) & tiap pindah tab/facility.
-  // "Habis" (qty <= 0) dianggap paling parah (merah), "Menipis" (qty <= minStock) kuning.
   function renderLowStockBanner() {
     const banner = document.getElementById('lowStockBanner');
     if (lowStockBannerDismissed) { banner.classList.remove('show'); return; }
