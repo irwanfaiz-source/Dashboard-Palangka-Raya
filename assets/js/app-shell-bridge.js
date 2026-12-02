@@ -1,24 +1,3 @@
-/**
- * assets/js/app-shell-bridge.js
- * ------------------------------------------------------------------
- * Jembatan antara modul (di dalam iframe) dan app-shell (index.html).
- * Kalau halaman dibuka langsung (bukan di iframe), semua ini gak aktif dan
- * link sidebar jalan normal. Kalau di dalam iframe, klik link ke modul lain
- * di-intercept dan diteruskan ke shell lewat postMessage, biar shell yang
- * pindah tab tanpa reload.
- *
- * Pemakaian (lihat assets/js/<modul>/app-shell-bridge.js):
- *   AppShellBridge.init({
- *     links: [[idElemen, tab, submenu?], ...],
- *     onMessage: function (data) { ... }   // pesan khusus modul (opsional)
- *   });
- *
- * Pesan 'collapseSidebarGroups' ditangani di sini (butuh
- * collapseAllSidebarGroups() dari common.js).
- *
- * Keamanan: pesan masuk hanya diterima dari origin yang sama dengan halaman,
- * dan pesan keluar hanya dikirim ke origin itu (kecuali file:// saat dev).
- */
 var AppShellBridge = (function () {
   'use strict';
 
@@ -37,7 +16,7 @@ var AppShellBridge = (function () {
 
   function init(opts) {
     opts = opts || {};
-    if (window.self === window.top) return; // dibuka langsung, biarin behavior default
+    if (window.self === window.top) return;
     var target = targetOrigin();
     (opts.links || []).forEach(function (l) { hijack(l[0], l[1], l[2], target); });
 
@@ -45,7 +24,6 @@ var AppShellBridge = (function () {
       if (target !== '*' && e.origin !== target) return;
       var data = e.data;
       if (!data || data.source !== 'pkydc') return;
-      // Suruh nutup semua grup Sidebar tiap kali shell nge-switch balik ke tab ini
       if (data.type === 'collapseSidebarGroups' && typeof collapseAllSidebarGroups === 'function') collapseAllSidebarGroups();
       if (typeof opts.onMessage === 'function') opts.onMessage(data);
     });
