@@ -1,14 +1,4 @@
-/**
- * assets/js/inventory-control/audit-log.js — Sub Menu Audit Log
- * Bagian 4/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= AUDIT LOG (SUBMENU 5) =================
-  // Dipanggil tiap ada Tambah/Edit/Hapus data di Stock, Asset IT & NCA, atau Log Usage.
-  // Catatan otomatis, gak bisa diedit/dihapus manual dari UI.
-  function logAudit(module, action, itemName, detail) {
+ function logAudit(module, action, itemName, detail) {
     if (!fbDb) return;
     const payload = {
       module: module, action: action, itemName: itemName || '-', detail: detail || '',
