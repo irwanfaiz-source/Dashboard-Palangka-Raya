@@ -1,8 +1,3 @@
-// Tes muat halaman: setiap modul dimuat di jsdom (script lokal DIJALANKAN, library CDN diganti stub)
-// dan TIDAK boleh ada error saat load. Menangkap urutan script yang salah, ReferenceError saat
-// inisialisasi, dll. yang lolos dari pengecekan sintaks.
-// Jalankan:  cd tools && npm install && cd .. && node tools/tests/load-smoke.test.mjs [root-proyek]
-// Butuh auth-guard.js di root proyek (ada di repo; BUKAN bagian dari zip refactor).
 import fs from "fs";
 import path from "path";
 import assert from "assert";
@@ -13,7 +8,6 @@ const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : fileURLToPath(new
 const PAGES = ["inbound", "inventory-control", "outbound", "performance-bagger", "rest-time", "report-agent"];
 if (!fs.existsSync(path.join(ROOT, "auth-guard.js"))) { console.error("auth-guard.js tidak ada di " + ROOT); process.exit(2); }
 
-// Stub universal: apa pun yang diakses/dipanggil mengembalikan stub lagi (tanpa 'then', supaya bukan thenable).
 function makeStub() {
   const f = function () {};
   const p = new Proxy(f, {
@@ -22,7 +16,6 @@ function makeStub() {
   });
   return p;
 }
-// http://localhost/... -> file lokal di root; CDN (http/https lain) -> kosong (diganti stub)
 function makeLoader(root) {
   return new (class extends ResourceLoader {
     fetch(url) {
@@ -56,7 +49,6 @@ async function loadPage(page, root) {
   await new Promise((r) => setTimeout(r, 400));
   const w = dom.window;
   const fnNames = Object.getOwnPropertyNames(w).filter((k) => { try { return typeof w[k] === "function" && !/^(on|webkit)/.test(k) && w[k].toString().indexOf("[native code]") === -1; } catch { return false; } }).sort();
-  // lexical (let/const) tidak muncul di window; cek lewat eval nama-nama top-level yang kita ketahui dari script
   const html = w.document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, "").replace(/\d+/g, "#").replace(/\s+/g, " ");
   const ids = w.document.querySelectorAll("[id]").length;
   w.close();
