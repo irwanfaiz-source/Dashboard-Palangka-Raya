@@ -1,13 +1,3 @@
-/**
- * assets/js/inventory-control/dialogs-and-shortcuts.js — Modal konfirmasi, shortcut ESC / Enter, format tanggal
- * Bagian 14/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // Modal konfirmasi in-app, pengganti confirm() bawaan browser.
-  // Dipanggil async: onConfirm cuma jalan kalau user klik "Ya, Lanjut".
-  // okLabel opsional buat ganti teks tombol (misal "Ya, Hapus").
   function showConfirmModal(message, onConfirm, okLabel) {
     const backdrop = document.getElementById('confirmModalBackdrop');
     document.getElementById('confirmModalMsg').innerText = message;
@@ -15,7 +5,6 @@
     const cancelBtn = document.getElementById('confirmModalCancelBtn');
     okBtn.innerText = okLabel || t('inv.confirm.yesContinue');
 
-    // Ganti listener tiap kali dipanggil (biar gak numpuk callback lama)
     const newOkBtn = okBtn.cloneNode(true);
     okBtn.parentNode.replaceChild(newOkBtn, okBtn);
     const newCancelBtn = cancelBtn.cloneNode(true);
@@ -28,7 +17,6 @@
   }
 
 
-  // ESC buat nutup popup/modal yang lagi kebuka (prioritas: yang paling "atas" duluan)
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' && e.key !== 'Esc') return;
     const confirmBackdrop = document.getElementById('confirmModalBackdrop');
@@ -58,12 +46,6 @@
     if (sidebar && sidebar.classList.contains('open')) { toggleAppSidebar(); return; }
   });
 
-  // ENTER buat langsung Submit/Simpan tanpa harus klik tombol — berlaku di form
-  // "Input Penggunaan Asset/Pcs" (Log Activity Usage), dan di modal-modal Simpan
-  // (Tambah/Edit Asset Stock, Tambah/Edit Asset IT & NCA, Edit Log). Nggak berlaku
-  // di textarea, <select>, tombol, atau input
-  // tag-chip (kalau ada) karena Enter di situ udah punya fungsi sendiri (nambah
-  // baris baru / nambah tag / pilih dropdown).
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
     const el = e.target;
@@ -71,7 +53,7 @@
     const tag = el.tagName;
     if (tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SELECT') return;
     if (el.type === 'file') return;
-    if (el.classList && el.classList.contains('tag-input-field')) return; // input tag-chip (kalau ada) - Enter-nya punya fungsi sendiri
+    if (el.classList && el.classList.contains('tag-input-field')) return;
 
     const confirmBackdrop = document.getElementById('confirmModalBackdrop');
     const itNcaModal = document.getElementById('assetItNcaModalBackdrop');
