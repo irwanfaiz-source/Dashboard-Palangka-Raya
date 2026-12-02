@@ -1,15 +1,4 @@
-/**
- * assets/js/inventory-control/asset-it-nca.js — Database Asset IT & NCA: tabel, modal, foto, riwayat mutasi
- * Bagian 8/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= DATABASE ASSET IT & NCA (SUBMENU 4) =================
-  // Beda sama Stock: gak ada Qty/Min Stock, tapi punya Jenis (IT/NCA), No Serial/Inventaris,
-  // PIC Pemegang, Lokasi & Status (Aktif/Rusak/Diperbaiki/Non-Aktif). Data-nya kepisah total
-  // dari Stock, di cabang Firebase inventoryControl/{facility}/assetItNca.
-  function statusBadgeHtml(status) {
+ function statusBadgeHtml(status) {
     const map = {
       'Aktif': { bg: '#171717', fg: '#ffffff' },
       'Rusak': { bg: '#b91c1c', fg: '#ffffff' },
@@ -21,7 +10,7 @@
   }
 
   function renderAssetItNcaTable() {
-    if (!document.getElementById('assetItNcaBody')) return; // tab IT & NCA sudah dihapus
+    if (!document.getElementById('assetItNcaBody')) return;
     const tbody = document.getElementById('assetItNcaBody');
     const data = getAssetItNcaData();
     const canEdit = !!window.__authCanDelete;
@@ -32,7 +21,6 @@
 
     let ids = Object.keys(data);
 
-    // Terapkan filter search (nama/serial/PIC) & filter Jenis kalau lagi aktif
     const q = assetItNcaFilterQuery.trim().toLowerCase();
     if (q) {
       ids = ids.filter(function (id) {
@@ -136,14 +124,11 @@
     document.getElementById('assetItNcaModalBackdrop').classList.add('open');
   }
 
-  // Field "Jumlah Asset" cuma relevan buat Jenis NCA (asset IT biasanya dicatat
-  // satuan per unit via No. Serial, jadi jumlahnya selalu dianggap 1).
   function toggleAssetItNcaJumlahField() {
     const isNca = document.getElementById('assetItNcaJenisInput').value === 'NCA';
     document.getElementById('assetItNcaJumlahFormItem').style.display = isNca ? '' : 'none';
   }
 
-  // ================= FOTO KONDISI ASSET (upload + kompres client-side) =================
   function showAssetItNcaPhotoPreview(dataUrl) {
     const box = document.getElementById('assetItNcaPhotoPreviewBox');
     const img = document.getElementById('assetItNcaPhotoPreviewImg');
@@ -157,8 +142,6 @@
     showAssetItNcaPhotoPreview('');
   }
 
-  // Foto dikompres di browser (resize max 480px + JPEG q0.6) sebelum disimpan sebagai
-  // base64 ke Firebase Realtime Database, biar ukuran datanya tetep kecil & hemat kuota.
   function handleAssetItNcaPhotoPick(evt) {
     const file = evt.target.files[0];
     if (!file) return;
@@ -228,8 +211,6 @@
     const itemId = id || fbDb.ref(facilityRoot + '/assetItNca').push().key;
     const ref = fbDb.ref(facilityRoot + '/assetItNca/' + itemId);
     ref.set(payload).then(function () {
-      // Catat Riwayat Mutasi: bandingin PIC/Lokasi/Status lama vs baru, tiap ada
-      // perubahan disimpan sebagai 1 entry history biar jejak siapa pindah kapan kelihatan.
       const histRef = fbDb.ref(facilityRoot + '/assetItNcaHistory/' + itemId);
       const changedBy = window.__authUserEmail || '-';
       if (isNew) {
@@ -262,7 +243,6 @@
     }, t('inv.confirm.yesDelete'));
   }
 
-  // ================= RIWAYAT MUTASI ASSET (modal) =================
   function openAssetHistoryModal(id) {
     const asset = getAssetItNcaData()[id];
     document.getElementById('assetHistoryModalTitle').innerText = '🕘 ' + t('inv.modal.historyMutationTitleWithName', { name: (asset ? asset.name : id) });
