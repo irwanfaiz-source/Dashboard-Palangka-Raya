@@ -1,30 +1,20 @@
-/**
- * assets/js/inbound/inbound-summary.js — Inbound Tracking: ringkasan dari Google Sheet "Inbound Sea & Air"
- * (KPI, Rekap Performance Vendor, Shift, Detail, Trend, Leads, Attention) + Export PDF/preview.
- * Menggantikan script utama lama (Line Haul Tracking & Manpower Planning, ±1.055 baris). Tidak memakai Firebase.
- * Teks diambil apa adanya dari inbound.html versi terbaru; butuh APP_I18N (i18n.js) sudah dimuat, escapeHtml &
- * showToast (common.js), dan library jsPDF (CDN).
- */
-  // ==== INBOUND SUMMARY — baca langsung dari Google Sheet "Inbound Sea & Air" (CSV gviz) ====
-  // Sheet harus di-share "Anyone with the link (Viewer)" biar bisa kebaca dari browser.
   APP_I18N['page.title'] = { id: 'Inbound - Internal Palangka Raya DC', en: 'Inbound - Internal Palangka Raya DC', ja: 'Inbound - Internal Palangka Raya DC', zh: 'Inbound - Internal Palangka Raya DC' };
 
   const SUM_SHEET_ID = '1vuJf4-_9sVpWI2WnokZxVCcOyIrnci-qQckxoabNQ8w';
   const SUM_GID = '500696715';
   const SUM_URL = 'https://docs.google.com/spreadsheets/d/' + SUM_SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1&gid=' + SUM_GID;
   const SUM_AUTO_REFRESH_MS = 5 * 60 * 1000;
-  // Index kolom (A=0 ... AC=28)
   const C = { date: 0, lt: 1, type: 3, route: 4, to: 5, parcel: 6, nopol: 7, driver: 8, vendor: 10, ata: 15, dateArr: 16, status: 18, durUnload: 23, durFinishUnload: 24, durFinish: 25, shift: 26 };
   const MON = { jan: 0, feb: 1, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, agu: 7, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, des: 11, dec: 11 };
   let sumHeaders = [];
   let sumRows = [];
   let sumFiltered = [];
 
-  function pDT(s) { // "01/11/2026 04:41"
+  function pDT(s) {
     const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})/.exec(s || '');
     return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : null;
   }
-  function pD(s) { // "1-Nov-2026" / "1 November 2026"
+  function pD(s) {
     const m = /(\d{1,2})[\s-]([A-Za-z]+)[\s-](\d{4})/.exec(s || '');
     if (!m) return null;
     const mo = MON[m[2].slice(0, 3).toLowerCase()];
@@ -52,8 +42,6 @@
     document.getElementById('sumTo').value = ymd(new Date(now.getFullYear(), now.getMonth() + 1, 0));
   }
 
-  // Coba beberapa jalur berurutan: (1) gviz langsung, (2) export CSV langsung, (3) proxy Netlify Function
-  // (/.netlify/functions/inbound-sheet, bebas CORS). Kalau semua gagal, tampilkan alasan tiap jalur.
   const SUM_SOURCES = [
     { name: 'gviz', url: SUM_URL },
     { name: 'export', url: 'https://docs.google.com/spreadsheets/d/' + SUM_SHEET_ID + '/export?format=csv&gid=' + SUM_GID },
@@ -117,7 +105,6 @@
       }
       return true;
     });
-    // sumBase = semua filter KECUALI status (dipakai kartu & rekap vendor biar tetap utuh)
     sumFiltered = st ? sumBase.filter(function (r) { return normStatus(r[C.status]) === st; }) : sumBase;
   }
   function fillSel(id, vals, allLabel) {
@@ -233,10 +220,6 @@
     requestAnimationFrame(sumFreezeCols);
   }
 
-  // ===== Freeze kolom "Date Input" s.d "Nopol" (8 kolom pertama) di tabel Data Lengkap =====
-  // Kolom ini tetap diam waktu tabel digeser ke kanan. Posisi `left` tiap kolom dihitung dari lebar header yang sebenarnya,
-  // lalu dipasang lewat satu <style>, jadi baris yang dirender ulang otomatis ikut ter-freeze. Warna latar diambil dari
-  // sel yang tidak di-freeze (header & baris selang-seling) supaya konten yang digeser tidak tembus ke belakang kolom beku.
   const SUM_FREEZE_N = C.nopol + 1;
   function sumFreezeCols() {
     const head = document.getElementById('sumDetailHead'), body = document.getElementById('sumDetailBody'); if (!head || !body) return;
@@ -244,9 +227,6 @@
     const opaque = function (el, fb) { const c = el ? getComputedStyle(el).backgroundColor : ''; return (!c || c === 'transparent' || /,\s*0\)$/.test(c)) ? fb : c; };
     const r1 = body.children[0], r2 = body.children[1];
     const hb = opaque(ths[n] || ths[ths.length - 1], '#64748b'), odd = opaque(r1 && r1.children[n], '#fff'), even = opaque(r2 && r2.children[n], '#f8fafc');
-    // Dengan border-collapse, garis antar sel bukan bagian sel, jadi isi kolom yang digeser bisa "bocor" lewat celah 1px di belakang
-    // kolom beku. Tabel ini dipindah ke border-collapse:separate (border jadi milik tiap sel, latar menutup penuh). Kalau sel punya
-    // border di dua sisi yang bersebelahan (atas+bawah / kiri+kanan), satu sisinya dimatikan supaya garisnya tidak jadi dobel.
     const tbl = body.parentElement, ref = r1 && r1.children[n] ? getComputedStyle(r1.children[n]) : null;
     let dbl = '';
     if (tbl && tbl.tagName === 'TABLE') {
@@ -305,12 +285,8 @@
     }).join('');
   }
 
-  // ===== Tren Harian — Line Chart: rata-rata trip per jam (00:00 – 23:59) =====
-  // Dirender sebagai SVG murni (tanpa library) ke dalam #sumTrendLines, yang dibuat otomatis tepat di bawah dua grafik batang
-  // Tren Harian, jadi inbound.html tidak perlu diubah. Ikut semua filter di atas (periode, vendor, shift, trip type, status).
-  // Memakai jam ATA (kolom Arrival); baris tanpa jam ATA tidak ikut karena jamnya tidak diketahui.
   function lnNum(v, d) { return Number(v).toLocaleString('id-ID', { maximumFractionDigits: d == null ? 0 : d }); }
-  function lnNice(v) { // v = batas atas mentah; hasil = batas atas dgn 4 interval bersih
+  function lnNice(v) {
     const raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p, steps = [1, 2, 2.5, 3, 4, 5, 6, 8, 10];
     for (let i = 0; i < steps.length; i++) if (f <= steps[i] + 1e-9) return steps[i] * p * 4;
     return 10 * p * 4;
@@ -336,7 +312,6 @@
     return host;
   }
 
-  // labels[i] = teks sumbu X, vals[i] = nilai, o = { color, W, avg, d (desimal label), tip: function(i) }
   function lnSvg(labels, vals, o) {
     const W = o.W, H = 230, L = 50, R = 58, T = 24, B = 30, pw = W - L - R, ph = H - T - B, n = vals.length;
     const maxV = Math.max.apply(null, vals.concat([o.avg || 0, 0.0001])), top = lnNice(maxV * 1.06);
@@ -425,7 +400,7 @@
       if (normStatus(r[C.status]) !== 'Late') return;
       const sta = pDT(r[12]), ata = pDT(r[C.ata]);
       let delay = sta && ata ? (ata - sta) / 60000 : null;
-      if (delay != null && (delay <= 0 || delay > 7 * 1440)) delay = null; // STA ngaco (mis. jadwal udara) -> gak dihitung
+      if (delay != null && (delay <= 0 || delay > 7 * 1440)) delay = null;
       late.push({ r: r, delay: delay });
     });
     late.sort(function (a, b) { return (b.delay == null ? -1 : b.delay) - (a.delay == null ? -1 : a.delay); });
@@ -446,8 +421,6 @@
   }
 
 
-  // ==== EXPORT PDF (preview dulu → pilih Status & Vendor → download) ====
-  // Data dasar ikut filter di halaman (tanggal, cari, shift, trip type); Status & Vendor ditentukan di modal.
   const EXP_STATUS_LABEL = { '': 'All', Early: 'Early Arrival', Ontime: 'On Time', Late: 'Late Arrival' };
   const EXP_COLS = [
     { h: 'No' },
@@ -474,7 +447,6 @@
   function vendorOf(r) { return (r[C.vendor] || '').trim() || '-'; }
   function fmtYmd(v) { return v ? v.split('-').reverse().join('/') : '-'; }
 
-  // Semua filter halaman KECUALI vendor & status
   function expBaseRows() {
     const f = selVal('sumFrom'), t2 = selVal('sumTo');
     const q = document.getElementById('sumSearch').value.trim().toLowerCase();
@@ -525,7 +497,6 @@
   function renderExportPreview() {
     const base = expBaseRows();
 
-    // dropdown vendor (hanya vendor yang ada di periode/filter halaman)
     const cnt = {};
     base.forEach(function (r) { const v = vendorOf(r); cnt[v] = (cnt[v] || 0) + 1; });
     const vendors = Object.keys(cnt).sort();
@@ -536,7 +507,6 @@
     sel.style.display = expVendorMode === 'one' ? 'block' : 'none';
     document.querySelectorAll('#expVendorSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === expVendorMode); });
 
-    // hitung per status (sesudah filter vendor) → tampil di tombol status
     const vf = expVendorFiltered(base);
     const c = { Early: 0, Ontime: 0, Late: 0 };
     vf.forEach(function (r) { const st = normStatus(r[C.status]); if (st) c[st]++; });
@@ -579,7 +549,6 @@
     document.getElementById('expGo').disabled = !rows.length;
   }
 
-  // teks aman buat font bawaan jsPDF (helvetica = Latin-1 saja)
   function pdfTxt(v) { const t = String(v == null ? '' : v).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, '').replace(/\s+/g, ' ').trim(); return t || '-'; }
 
   function downloadExportPdf() {
