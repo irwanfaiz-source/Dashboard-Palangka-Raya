@@ -1,9 +1,3 @@
-/**
- * assets/js/inventory-control/app-sidebar-config.js
- * Memasang sidebar utama (assets/js/app-sidebar.js) untuk modul ini.
- */
-// Sub menu Inventory Control (switchInvSubmenu ada di layout-and-submenu.js). Label sub menu
-// diterjemahkan kamus modul ini (kunci inv.tab.*).
 AppSidebar.mount({
   module: 'inventory-control',
   submenu: [
