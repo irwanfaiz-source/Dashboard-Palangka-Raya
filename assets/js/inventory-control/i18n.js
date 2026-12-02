@@ -1,7 +1,3 @@
-
-  // ==== I18N ENGINE (Bahasa, English, 日本語, 中文) — sama persis pola & key sidebar/feedback
-  // kayak modul lain (outbound, inbound, rest-time), biar bahasa yg dipilih user ke-share
-  // ke semua modul lewat localStorage. ====
   const APP_I18N = {
     "lang.label": { "id": "Bahasa", "en": "Language", "ja": "言語", "zh": "语言" },
     "sidebar.group.productivity": { "id": "Productivity", "en": "Productivity", "ja": "生産性", "zh": "生产力" },
