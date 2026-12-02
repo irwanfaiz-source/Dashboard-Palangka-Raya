@@ -1,17 +1,8 @@
-/**
- * assets/js/inventory-control/reports.js — Export laporan Excel/PDF dan tabel log penggunaan
- * Bagian 13/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ===== Export Laporan ke Excel (Top Asset + Chart Daily Usage + Trend Bulanan) =====
   function exportUsageExcelReport() {
     if (typeof XLSX === 'undefined') { showToast('Library Excel belum ke-load, coba refresh halaman.', 'err'); return; }
 
     const wb = XLSX.utils.book_new();
 
-    // Sheet 1: Top Asset Terpakai (Bulan Ini)
     const topAssetRows = [['No', t('inv.th.asset'), t('inv.th.totalUsed')]];
     if (lastReportData.topAsset.length === 0) {
       topAssetRows.push(['-', t('inv.msg.noDataThisMonth'), '-']);
@@ -22,21 +13,18 @@
     wsTopAsset['!cols'] = [{ wch: 6 }, { wch: 35 }, { wch: 16 }];
     XLSX.utils.book_append_sheet(wb, wsTopAsset, 'Top Asset Bulan Ini');
 
-    // Sheet 2: Chart Highlight Daily Usage (sesuai rentang tanggal yang lagi ditampilin)
     const dailyRows = [[t('inv.th.date'), t('inv.th.qtyUsed')]];
     lastReportData.dailyChart.rows.forEach(function (r) { dailyRows.push([r.date, r.qty]); });
     const wsDaily = XLSX.utils.aoa_to_sheet(dailyRows);
     wsDaily['!cols'] = [{ wch: 14 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, wsDaily, 'Chart Daily Usage');
 
-    // Sheet 3: Trend Bulanan (6 Bulan Terakhir)
     const trendRows = [['Bulan', 'Total Qty Terpakai']];
     lastReportData.monthlyTrend.forEach(function (r) { trendRows.push([r.month, r.qty]); });
     const wsTrend = XLSX.utils.aoa_to_sheet(trendRows);
     wsTrend['!cols'] = [{ wch: 14 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(wb, wsTrend, 'Trend Bulanan');
 
-    // Sheet 4: Saran Reorder (Stock Menipis)
     const reorderRows = [['Asset', 'Stock Saat Ini', 'Min Stock', 'Rata-rata Pemakaian/Hari', 'Estimasi Habis (hari)', 'Saran Reorder Qty']];
     if (lastReportData.lowStock.length === 0) {
       reorderRows.push(['-', '-', '-', '-', '-', t('inv.msg.noLowStockShort')]);
@@ -53,7 +41,6 @@
     XLSX.writeFile(wb, fname);
   }
 
-  // ================= EXPORT LAPORAN KE PDF =================
   function exportDashboardPdfReport() {
     if (typeof window.jspdf === 'undefined') { showToast('Library PDF belum ke-load, coba refresh halaman.', 'err'); return; }
     const doc = new window.jspdf.jsPDF();
@@ -135,11 +122,10 @@
 
   function formatDateID(dateStr) {
     if (!dateStr) return '-';
-    const parts = dateStr.split('-'); // YYYY-MM-DD
+    const parts = dateStr.split('-');
     return parts[2] + '/' + parts[1] + '/' + parts[0];
   }
 
-  // Terapkan filter tanggal custom buat chart "Highlight Daily Usage"
   function applyDailyUsageDateRange() {
     const startVal = document.getElementById('dailyRangeStart').value;
     const endVal = document.getElementById('dailyRangeEnd').value;
@@ -154,7 +140,6 @@
     const canEdit = !!window.__authCanDelete;
     const colCount = 6;
 
-    // Terapkan filter search (nama asset) & rentang tanggal kalau lagi aktif
     let filtered = logsArr;
     if (logFilterAssetQuery) {
       filtered = filtered.filter(function (l) { return (l.assetName || '').toLowerCase().indexOf(logFilterAssetQuery) !== -1; });
@@ -167,7 +152,6 @@
     }
     const isFiltering = !!(logFilterAssetQuery || logFilterStart || logFilterEnd);
 
-    // Recent logs table (terbaru dulu). Kalau lagi filter, tampilin lebih banyak baris.
     const sorted = filtered.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
     const recent = sorted.slice(0, isFiltering ? 500 : 100);
     const logBody = document.getElementById('usageLogBody');
