@@ -1,15 +1,3 @@
-// Memeriksa URUTAN MUAT script tiap halaman secara statis.
-//
-// Masalah yang dicari: script A (dimuat lebih dulu) menjalankan kode saat load yang memakai
-// sesuatu yang baru didefinisikan di script B (dimuat belakangan). Di satu file besar ini aman
-// karena deklarasi fungsi di-hoist; setelah dipecah jadi beberapa file, itu jadi ReferenceError.
-//
-// "Dijalankan saat load" = kode top-level di luar deklarasi fungsi, ditambah isi fungsi yang
-// DIPANGGIL dari kode seperti itu (transitif). Callback yang jelas tertunda (addEventListener,
-// on, then, setTimeout, setInterval, ...) dan fungsi yang cuma di-assign tidak dihitung.
-// Callback ke method lain (forEach, map, ...) dihitung berjalan langsung (konservatif).
-//
-// Jalankan:  cd tools && npm install && cd .. && node tools/check-load-order.mjs
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -18,7 +6,6 @@ import * as eslintScope from "eslint-scope";
 
 const DEFERRED_CALLEES = new Set(["addEventListener", "removeEventListener", "on", "once", "off", "then", "catch", "finally", "setTimeout", "setInterval",
   "requestAnimationFrame", "requestIdleCallback", "onAuthStateChanged", "onSnapshot", "observe", "queueMicrotask", "subscribe", "ready",
-  // API komponen bersama proyek ini yang memanggil callback-nya belakangan (lazy)
   "byKey", "byLang", "configure"]);
 const FN = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
 
@@ -41,11 +28,11 @@ function isDeferredFn(fn) {
   if (fn.type === "FunctionDeclaration") return true;
   const p = fn.parent;
   if (p && p.type === "CallExpression") {
-    if (p.callee === fn) return false;                        // IIFE
-    return DEFERRED_CALLEES.has(calleeName(p));               // callback ke API asinkron
+    if (p.callee === fn) return false;
+    return DEFERRED_CALLEES.has(calleeName(p));
   }
-  if (p && p.type === "NewExpression") return false;          // mis. new Promise(function(){...})
-  return true;                                                // di-assign / disimpan saja
+  if (p && p.type === "NewExpression") return false;
+  return true;
 }
 function typeofOperands(ast) {
   const s = new Set();
@@ -61,7 +48,7 @@ export function analyze(scripts) {
     const ast = acorn.parse(s.code, { ecmaVersion: "latest", sourceType: "script", locations: true, ranges: true, allowReturnOutsideFunction: true });
     annotate(ast, null);
     const sm = eslintScope.analyze(ast, { ecmaVersion: 2022, sourceType: "script" });
-    const reads = new Set(); // node Identifier yang merujuk global (belum terselesaikan / variabel global script ini)
+    const reads = new Set();
     const skip = typeofOperands(ast);
     for (const scope of sm.scopes) for (const ref of scope.references) {
       if (skip.has(ref.identifier)) continue;
@@ -70,7 +57,6 @@ export function analyze(scripts) {
     return { ...s, idx, ast, reads };
   });
 
-  // deklarasi top-level: nama -> [{idx, fnNode}]
   const decls = new Map();
   const addDecl = (name, idx, fnNode) => { if (!decls.has(name)) decls.set(name, []); decls.get(name).push({ idx, fnNode }); };
   for (const info of infos) for (const n of info.ast.body) {
@@ -83,7 +69,6 @@ export function analyze(scripts) {
     }
   }
 
-  // kumpulkan identifier global yang dievaluasi saat `root` dieksekusi + callee yang dipanggil
   function exec(info, root) {
     const refs = [], calls = [];
     (function w(n, top) {
@@ -105,14 +90,13 @@ export function analyze(scripts) {
   for (const info of infos) {
     const seen = new Set();
     const report = (name, node, chain) => {
-      const ds = decls.get(name); if (!ds) return;                       // bukan buatan kita (browser/library)
-      if (ds.some((d) => d.idx <= info.idx)) return;                    // sudah tersedia
+      const ds = decls.get(name); if (!ds) return;
+      if (ds.some((d) => d.idx <= info.idx)) return;
       const later = ds[0];
       const key = name + "@" + chain.join(">");
       if (seen.has(key)) return; seen.add(key);
       problems.push({ script: info.label, line: node.loc.start.line, name, declaredIn: scripts[later.idx].label, via: chain });
     };
-    // 1) kode top-level script ini (di luar deklarasi fungsi)
     const stack = [];
     const top = { refs: [], calls: [] };
     for (const n of info.ast.body) {
@@ -120,7 +104,6 @@ export function analyze(scripts) {
       const r = exec(info, n); top.refs.push(...r.refs); top.calls.push(...r.calls);
     }
     top.refs.forEach((id) => report(id.name, id, ["(top-level)"]));
-    // 2) fungsi yang dipanggil dari sana, transitif
     const visited = new Set();
     const queue = top.calls.map((c) => ({ name: c, chain: ["(top-level)", c + "()"] }));
     while (queue.length) {
@@ -130,7 +113,6 @@ export function analyze(scripts) {
       visited.add(name);
       const d = ds[ds.length - 1];
       const r = exec(infos[d.idx], d.fnNode);
-      // jalankan pelaporan pakai `info` (kapan dieksekusi) tapi `reads` milik script tempat fungsi didefinisikan
       for (const id of r.refs) {
         const dd = decls.get(id.name); if (!dd) continue;
         if (dd.some((x) => x.idx <= info.idx)) continue;
@@ -144,7 +126,6 @@ export function analyze(scripts) {
   return problems;
 }
 
-// ----------------------------- CLI -----------------------------
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : fileURLToPath(new URL("../", import.meta.url));
   let total = 0, pages = 0;
