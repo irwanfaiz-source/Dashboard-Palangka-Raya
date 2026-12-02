@@ -10,7 +10,6 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="assets/js/performance-bagger/tailwind-config.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- SheetJS & Chart.js & jsPDF -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -34,13 +33,11 @@
 <script src="assets/js/performance-bagger/app-sidebar-config.js"></script>
 
 
-<!-- PRINT TITLE -->
 <div class="print-title text-center p-2">
   <h1 class="text-xl font-bold uppercase">Laporan Performance Bagger DC Palangka Raya</h1>
   <p class="text-xs">Dicetak Pada: <span id="printTimestamp"></span></p>
 </div>
 
-<!-- ==== SIDEBAR NAVIGASI ANTAR MODUL ==== -->
 <div class="sidebar-backdrop" id="appSidebarBackdrop" onclick="toggleAppSidebar()"></div>
 <nav class="app-sidebar" id="appSidebar"></nav>
 
@@ -62,7 +59,6 @@
   </div>
 </div>
 
-<!-- TOP HEADER -->
 <header class="bg-gradient-to-r from-shopee-dark via-shopee to-shopee-light text-white shadow-lg flex-shrink-0 z-30">
   <div class="max-w-full mx-auto px-4 py-2.5 flex justify-between items-center gap-3 flex-wrap">
     <div class="flex items-center gap-3">
@@ -91,13 +87,11 @@
 
       <input type="date" id="pbImportDate" class="pbx-date" title="Pilih Tanggal Import PDVT" aria-label="Tanggal import PDVT" />
 
-      <!-- IMPORT PDVT -->
       <label for="pbExcelFile" class="pbx-hbtn pbx-hbtn-amber" title="Import Data Packer PDVT">
         <i class="fa-solid fa-file-import"></i> <span data-i18n="pb.header.importPdvt">Import PDVT</span>
       </label>
       <input type="file" id="pbExcelFile" accept=".xlsx, .xls, .csv" class="hidden" />
 
-      <!-- IMPORT ROSTER -->
       <label for="pbRosterFile" class="pbx-hbtn pbx-hbtn-sky" title="Import Data Roster (Auto-Fill Status)">
         <i class="fa-solid fa-calendar-days"></i> <span data-i18n="pb.header.importRoster">Import Roster</span>
       </label>
@@ -108,7 +102,6 @@
         <span id="pbFileName" data-i18n="pb.header.noImport">Belum ada import</span>
       </span>
 
-      <!-- LOG UPDATE (riwayat import file) -->
       <button type="button" id="pbLogBtn" onclick="openPbLogModal()" class="pbx-hbtn pbx-hbtn-ghost" title="Log Update — Riwayat Import File" aria-label="Log Update">
         <i class="fa-solid fa-clock-rotate-left text-amber-300"></i>
         <span data-i18n="pb.log.btn" class="hidden md:inline">Log Update</span>
@@ -116,7 +109,6 @@
 
       <span class="pbx-hsep" id="pbResetSep" aria-hidden="true" style="display:none"></span>
 
-      <!-- RESET DATA (hanya tampil untuk PB_RESET_ALLOWED_EMAIL) -->
       <button type="button" id="pbResetBtn" onclick="resetPbData()" class="pbx-hbtn pbx-hbtn-danger" style="display:none" title="Hapus SEMUA data Performance Bagger (dashboard + database online)">
         <i class="fa-solid fa-trash-can"></i> Reset Data
       </button>
@@ -124,10 +116,8 @@
   </div>
 </header>
 
-<!-- MAIN CONTENT -->
 <main class="pbx-main flex-1 p-4 flex flex-col gap-4 overflow-y-auto custom-scrollbar">
 
-  <!-- Hall of Fame -->
   <section class="pbx-hof" id="pbHof" role="button" tabindex="0" aria-label="Buka statistik Top 20 operator" onclick="openPbStats()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPbStats();}">
     <div class="flex items-center gap-3.5 shrink-0">
       <div class="pbx-hof-ico"><i class="fa-solid fa-crown"></i></div>
@@ -142,7 +132,6 @@
     </div>
   </section>
 
-  <!-- SUMMARY CARDS -->
   <section class="pbx-kpis">
     <div class="pbx-card pbx-kpi">
       <div class="pbx-kpi-head">
@@ -203,7 +192,6 @@
     </div>
   </section>
 
-  <!-- FILTER & ACTION BAR -->
   <section class="pbx-card pbx-filters">
     <div class="pbx-fgroup pbx-fgroup-main">
       <div class="pbx-search">
@@ -258,7 +246,6 @@
     </div>
   </section>
 
-  <!-- TABLE -->
   <section class="pbx-card pbx-tablecard">
     <div class="overflow-auto custom-scrollbar flex-1">
       <table class="dynamic-table pbx-table">
@@ -283,7 +270,6 @@
   </section>
 </main>
 
-<!-- POPUP MODAL LOG UPDATE (RIWAYAT IMPORT FILE) -->
 <div id="pbLogModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm transition-opacity" role="dialog" aria-modal="true" aria-labelledby="pbLogTitle" onclick="if(event.target===this)closePbLogModal()">
   <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[88vh]">
     <div class="bg-slate-900 text-white p-3.5 flex justify-between items-center border-b dark:border-slate-800 flex-shrink-0">
@@ -323,7 +309,6 @@
   </div>
 </div>
 
-<!-- DETAIL POPUP MODAL -->
 <div id="pbDetailModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="pbDetailName">
   <div class="modal-card pbd">
     <header class="pbd-head">
@@ -385,7 +370,6 @@
   </div>
 </div>
 
-<!-- STATISTIK PACKED OPERATOR (TOP 20) — dibuka dari klik Hall of Fame -->
 <div id="pbStatModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="pbStatTitle">
   <div class="modal-card pbs">
     <header class="pbd-head">
