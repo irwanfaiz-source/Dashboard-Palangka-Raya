@@ -1,6 +1,3 @@
-// Deteksi variabel/fungsi yang DIPAKAI tapi gak didefinisikan di script manapun yang dimuat halaman
-// (penyebab ReferenceError saat jalan, mis. setelah memindah fungsi ke file lain).
-// Jalankan:  cd tools && npm install && cd .. && node tools/check-globals.mjs
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -9,7 +6,6 @@ import * as eslintScope from "eslint-scope";
 import globals from "globals";
 
 const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : fileURLToPath(new URL("../", import.meta.url));
-// Global dari library CDN yang dimuat lewat <script src="https://...">
 const LIB_GLOBALS = new Set((process.env.EXTRA_GLOBALS || "").split(",").filter(Boolean).concat([
   "QRCode", "hljs", "firebase", "Chart", "XLSX", "jspdf", "html2canvas", "tailwind", "ChartDataLabels", "JSZip", "Papa", "marked", "DOMPurify",
 ]));
@@ -29,7 +25,7 @@ const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
 let total = 0;
 for (const page of pages) {
   const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-  const segs = []; // { label, code }
+  const segs = [];
   for (const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     const src = (m[1].match(/src="([^"]+)"/) || [])[1];
     if (/type="(module|application\/json|importmap)/.test(m[1])) continue;
