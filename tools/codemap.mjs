@@ -1,6 +1,3 @@
-// Bikin docs/CODE-MAP.md: daftar section & fungsi top-level tiap file JS.
-// Jalankan dari root project:  node tools/codemap.mjs
-// (tanpa dependency; deteksi fungsi pakai pola indentasi, jadi hasilnya perkiraan)
 import fs from "fs";
 import path from "path";
 
