@@ -6,16 +6,11 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Inventory Control - Internal Palangka Raya DC</title>
   <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
-  <!-- Chart.js buat grafik Highlight Daily & Monthly Usage -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <!-- SheetJS buat fitur Export Laporan ke Excel -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- QRCode.js buat fitur QR Code / Label Generator (khusus Asset NCA) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <!-- jsPDF + AutoTable buat fitur Export Laporan ke PDF -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-  <!-- FIREBASE SDK (app+auth dibutuhkan auth-guard.js, database dibutuhkan buat sync Stock & Usage Log) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
@@ -44,12 +39,10 @@
 <script src="assets/js/inventory-control/app-sidebar-config.js"></script>
 <script src="assets/js/inventory-control/i18n.js"></script>
 
-<!-- ==== SIDEBAR NAVIGASI ANTAR MODUL ==== -->
 <button class="hamburger-btn" onclick="toggleAppSidebar()" title="Buka Menu">☰</button>
 <div class="sidebar-backdrop" id="appSidebarBackdrop" onclick="toggleAppSidebar()"></div>
 <nav class="app-sidebar" id="appSidebar"></nav>
 
-<!-- ==== FEEDBACK BOARD (Saran & Masukan) — shared board via Firebase, real-time di semua device/modul ==== -->
 <div class="fb-board-backdrop" id="fbBoardBackdrop" onclick="if(event.target===this) closeFeedbackBoard()">
   <div class="fb-board-card">
     <div class="fb-board-header">
@@ -103,14 +96,12 @@
     </div>
   </div>
 
-  <!-- ================= LOW-STOCK BANNER (global, tampil terus di semua tab) ================= -->
   <div class="lowstock-banner" id="lowStockBanner">
     <span class="lowstock-banner-icon" id="lowStockBannerIcon">⚠️</span>
     <span class="lowstock-banner-text" id="lowStockBannerText"></span>
     <button class="lowstock-banner-close" onclick="dismissLowStockBanner()" title="Tutup sementara" data-i18n-title="inv.banner.closeTitle">✕</button>
   </div>
 
-  <!-- ================= SUBMENU 1: LOG ACTIVITY USAGE (Input murni) ================= -->
   <section id="invPanelUsage" class="inv-panel">
 
     <div class="panel-box" style="margin-bottom:18px;">
@@ -164,7 +155,6 @@
     </div>
   </section>
 
-  <!-- ================= SUBMENU 2: HIGHLIGHT DAILY & MONTHLY USAGE (Dashboard) ================= -->
   <section id="invPanelDashboard" class="inv-panel">
 
     <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
@@ -240,7 +230,6 @@
     </div>
   </section>
 
-  <!-- ================= SUBMENU: MASTER NAMA ASSET ================= -->
   <section id="invPanelAssetMaster" class="inv-panel fit-bottom">
     <div class="header-bar">
       <div class="panel-title" style="margin:0;">🏷️ <span data-i18n="inv.master.title">Database Nama Asset</span></div>
@@ -263,7 +252,6 @@
     </div>
   </section>
 
-  <!-- ================= SUBMENU 3: STOCK ================= -->
   <section id="invPanelStock" class="inv-panel fit-bottom">
     <div class="header-bar">
       <div class="panel-title" style="margin:0;">🗄️ <span data-i18n="inv.stock.title">Database Stock Asset</span></div>
@@ -285,7 +273,6 @@
     </div>
   </section>
 
-  <!-- ================= SUBMENU 5: AUDIT LOG ================= -->
   <section id="invPanelAuditLog" class="inv-panel fit-bottom">
     <div class="header-bar">
       <div class="panel-title" style="margin:0;">📜 <span data-i18n="inv.audit.title">Audit Log — Jejak Perubahan Data</span></div>
@@ -312,7 +299,6 @@
   </section>
 </div>
 
-<!-- ==== MODAL TAMBAH / EDIT NAMA ASSET (MASTER) ==== -->
 <div class="modal-backdrop" id="assetMasterModalBackdrop">
   <div class="modal-box">
     <h3 id="assetMasterModalTitle">🏷️ Tambah Nama Asset</h3>
@@ -337,7 +323,6 @@
   </div>
 </div>
 
-<!-- ==== MODAL TAMBAH / EDIT ASSET ==== -->
 <div class="modal-backdrop" id="assetModalBackdrop">
   <div class="modal-box">
     <h3 id="assetModalTitle">➕ <span data-i18n="inv.modal.addAssetTitle">Tambah Asset Baru</span></h3>
@@ -375,7 +360,6 @@
   </div>
 </div>
 
-<!-- ==== MODAL EDIT LOG ACTIVITY USAGE ==== -->
 <div class="modal-backdrop" id="logModalBackdrop">
   <div class="modal-box">
     <h3>✏️ <span data-i18n="inv.modal.editLogTitle">Edit Log Penggunaan</span></h3>
@@ -407,7 +391,6 @@
   </div>
 </div>
 
-<!-- ==== MODAL LIGHTBOX FOTO KONDISI ASSET ==== -->
 <div class="modal-backdrop" id="photoLightboxBackdrop">
   <div class="modal-box" style="max-width:420px; text-align:center;">
     <h3 id="photoLightboxTitle">📷 <span data-i18n="inv.modal.photoLightboxTitle">Foto Kondisi Asset</span></h3>
@@ -418,7 +401,6 @@
   </div>
 </div>
 
-<!-- ==== MODAL QR CODE / LABEL (khusus Asset NCA) ==== -->
 <div class="modal-backdrop" id="qrLabelModalBackdrop">
   <div class="modal-box" style="max-width:360px;">
     <h3>🏷️ <span data-i18n="inv.modal.qrTitle">QR Code / Label Asset</span></h3>
@@ -434,7 +416,6 @@
   </div>
 </div>
 
-<!-- ==== MODAL RIWAYAT MUTASI ASSET ==== -->
 <div class="modal-backdrop" id="assetHistoryModalBackdrop">
   <div class="modal-box" style="max-width:520px;">
     <h3 id="assetHistoryModalTitle">🕘 <span data-i18n="inv.modal.assetHistoryTitle">Riwayat Mutasi Asset</span></h3>
@@ -450,7 +431,6 @@
   </div>
 </div>
 
-<!-- ==== MODAL RIWAYAT PEMAKAIAN PER ITEM (Stock) ==== -->
 <div class="modal-backdrop" id="itemHistoryModalBackdrop">
   <div class="modal-box" style="max-width:560px;">
     <h3 id="itemHistoryModalTitle">🕘 <span data-i18n="inv.modal.itemHistoryTitle">Riwayat Pemakaian</span></h3>
