@@ -1,5 +1,3 @@
-// Tes komponen bersama: toast (common.js) dan app-shell bridge (app-shell-bridge.js + AppSidebar).
-// Jalankan:  cd tools && npm install && cd .. && node tools/tests/shared-ui.test.mjs
 import fs from "fs";
 import assert from "assert";
 import { fileURLToPath } from "url";
@@ -9,16 +7,13 @@ const read = (p) => fs.readFileSync(fileURLToPath(new URL("../../" + p, import.m
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); pass++; };
 
-// Link yang HARUS diteruskan ke shell per modul: semua modul LAIN, urutan sidebar utama.
-// [idElemen, tab, submenu?]
 const ALL = [["navToRestTime", "rest-time"], ["navToPerformanceBagger", "performance-bagger"], ["navToInbound", "inbound"], ["navToOutbound", "outbound", "aging"], ["navToInventoryControl", "inventory-control"]];
 const SELF = { "rest-time": "navToRestTime", "performance-bagger": "navToPerformanceBagger", "inbound": "navToInbound", "outbound": "navToOutbound", "inventory-control": "navToInventoryControl" };
 const EXPECTED_LINKS = Object.fromEntries(Object.entries(SELF).map(([m, selfId]) => [m, ALL.filter((l) => l[0] !== selfId)]));
 const MODS = Object.keys(EXPECTED_LINKS);
 
-// ---------------- toast (common.js) ----------------
 {
-  const dom = new JSDOM(`<body><div id="toastStack"></div></body>`, { runScripts: "dangerously" }); // onclick inline butuh "dangerously"
+  const dom = new JSDOM(`<body><div id="toastStack"></div></body>`, { runScripts: "dangerously" });
   const w = dom.window;
   w.eval("var __delays=[]; (function(){ var st=window.setTimeout; window.setTimeout=function(f,d){ __delays.push(d); return st(f,d); }; })();");
   w.eval(read("assets/js/common.js"));
@@ -43,10 +38,8 @@ const MODS = Object.keys(EXPECTED_LINKS);
   w.close();
 }
 
-// ---------------- app-shell-bridge, memakai sidebar utama yang sungguhan ----------------
-// Komponen sidebar dievaluasi GLOBAL seperti di browser; hanya bridge yang dibungkus supaya window.top bisa dipalsukan.
 function runBridge(mod, { iframe = true, url = "http://localhost/" } = {}) {
-  const vc = new VirtualConsole(); // diam: klik <a> memicu "navigation not implemented" di jsdom
+  const vc = new VirtualConsole();
   const dom = new JSDOM(`<body><div class="sidebar-backdrop" id="appSidebarBackdrop"></div><nav class="app-sidebar" id="appSidebar"></nav></body>`, { url, runScripts: "dangerously", virtualConsole: vc });
   const w = dom.window;
   w.eval(read("assets/js/app-sidebar.js"));
@@ -69,7 +62,6 @@ function runBridge(mod, { iframe = true, url = "http://localhost/" } = {}) {
 for (const mod of MODS) {
   const expected = EXPECTED_LINKS[mod];
   const b = runBridge(mod);
-  // link dari komponen == daftar yang diharapkan, dan tiap link benar-benar di-intercept & diteruskan
   ok(JSON.stringify(b.w.AppSidebar.bridgeLinks()) === JSON.stringify(expected), `${mod}: bridgeLinks() = semua modul lain, urutan sidebar`);
   for (const [id, tab, sub] of expected) {
     const before = b.posted.length;
@@ -80,10 +72,9 @@ for (const mod of MODS) {
   }
   ok(b.w.document.getElementById(SELF[mod]) === null, `${mod}: tidak ada link (ber-id) ke modul sendiri`);
 
-  // collapseSidebarGroups: hanya dari origin/source yang benar; efeknya menutup grup yang sedang terbuka
   const label = b.w.document.querySelector('.app-sidebar-group-label[data-group="Productivity"]');
   const body = b.w.document.querySelector('[data-group-body="Productivity"]');
-  label.dispatchEvent(new b.w.MouseEvent("click"));                                   // onclick inline -> toggleSidebarGroup
+  label.dispatchEvent(new b.w.MouseEvent("click"));
   ok(!label.classList.contains("collapsed") && !body.classList.contains("collapsed"), `${mod}: klik label membuka grup`);
   b.send({ source: "pkydc", type: "collapseSidebarGroups" }, "https://evil.example");
   b.send({ source: "lain", type: "collapseSidebarGroups" });
@@ -92,7 +83,6 @@ for (const mod of MODS) {
   b.send({ source: "pkydc", type: "collapseSidebarGroups" });
   ok(label.classList.contains("collapsed") && body.classList.contains("collapsed"), `${mod}: collapseSidebarGroups dari origin sendiri menutup grup`);
 
-  // pesan khusus modul
   if (mod === "inventory-control") {
     b.send({ source: "pkydc", type: "setSubmenu", submenu: "stock" }); b.send({ source: "pkydc", type: "setSubmenu", submenu: "x" }, "https://evil.example");
     ok(JSON.stringify(b.calls.filter((c) => c[0] === "inv")) === '[["inv","stock"]]', `${mod}: setSubmenu -> switchInvSubmenu (origin asing ditolak)`);
@@ -111,17 +101,14 @@ for (const mod of MODS) {
     b.send({ source: "pkydc", type: "moduleVisibility", visible: "ya" });
     ok(b.calls.filter((c) => c[0] === "restVis").length === 3, `${mod}: moduleVisibility non-boolean diabaikan`);
   }
-  // dibuka langsung (bukan iframe): semuanya nonaktif
   const d = runBridge(mod, { iframe: false });
   ok(d.click(expected[0][0]) === false && d.posted.length === 0, `${mod}: dibuka langsung -> link normal`);
 }
-// file:// (dev lokal): origin "null" -> target '*'
 {
   const b = runBridge("inbound", { url: "file:///C:/dash/inbound.html" });
   b.click(EXPECTED_LINKS.inbound[0][0]);
   ok(b.posted.length === 1 && b.posted[0][1] === "*", "file:// -> targetOrigin '*' (gak error)");
 }
-// shell: pesan hanya dari origin sendiri
 ok(/addEventListener\("message", function \(e\) \{\s*if \(e\.origin !== window\.location\.origin\) return;/.test(read("assets/js/index/app-shell.js")), "app-shell: listener memeriksa origin");
 
 console.log(`\n${pass} pengecekan LULUS`);
