@@ -1,16 +1,5 @@
-/**
- * assets/js/inventory-control/firebase-sync.js — Sinkronisasi Firebase Inventory Control
- * Bagian 3/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= FIREBASE SYNC =================
-  // SOC & EHA sekarang 1 menu gabungan — semua data disimpen di 1 cabang Firebase
-  // (inventoryControl/SOC/stock & /usageLogs), pembeda SOC/EHA cuma di field
-  // "devisi" tiap Log Activity Usage (otomatis dari email yang input).
   function initInventoryFirebaseSync() {
-    if (fbDb) return; // udah pernah init
+    if (fbDb) return;
     try {
       fbDb = firebase.database();
     } catch (e) {
