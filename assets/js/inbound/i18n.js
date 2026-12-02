@@ -1,6 +1,4 @@
-
-  // ==== I18N ENGINE (Bahasa, English, 日本語, 中文) ====
-  const APP_I18N = {
+const APP_I18N = {
   "lang.label": {
     "id": "Bahasa",
     "en": "Language",
