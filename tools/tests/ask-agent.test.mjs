@@ -1,12 +1,3 @@
-// Tes KARAKTERISASI askAgent() (Odyssey): menjalankan 54 skenario di jsdom (fetch & UI dipalsukan) dan
-// membandingkan SEMUA yang teramati — system prompt, body request ke proxy AI, urutan panggilan fungsi luar,
-// riwayat chat akhir, dan error — dengan "golden" yang direkam dari askAgent() ASLI (satu fungsi ±930 baris)
-// sebelum dipecah. Menjaga refactor askAgent tidak mengubah perilaku.
-//
-// Jalankan:  cd tools && npm install && cd .. && node tools/tests/ask-agent.test.mjs [root-proyek]
-//   --update   rekam ulang golden (HANYA setelah perubahan prompt/perilaku yang disengaja dan sudah kamu tinjau!)
-//   ONLY=teks  jalankan skenario yang namanya mengandung teks itu
-// Butuh auth-guard.js di root proyek (ada di repo; BUKAN bagian dari zip refactor).
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
