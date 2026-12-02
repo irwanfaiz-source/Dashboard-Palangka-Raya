@@ -10,7 +10,6 @@ const MODS = {
   "performance-bagger": { tags: false, esc: false, focus: false },
   "rest-time":          { tags: false, esc: false, focus: false },
 };
-// Jalankan:  cd tools && npm install && cd .. && node tools/tests/feedback-board.test.mjs
 const read = (p) => fs.readFileSync(fileURLToPath(new URL("../../" + p, import.meta.url)), "utf8");
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); pass++; };
@@ -64,10 +63,8 @@ for (const [mod, o] of Object.entries(MODS)) {
   w.eval(read("assets/js/feedback-board.js"));
   w.eval(read(`assets/js/${mod}/feedback-config.js`));
 
-  // fungsi global untuk onclick
   for (const f of ["openFeedbackBoard", "closeFeedbackBoard", "submitFeedback"]) ok(typeof w[f] === "function", `${mod}: ${f} global`);
 
-  // buka -> render campuran
   w.openFeedbackBoard();
   ok(w.document.getElementById("fbBoardBackdrop").classList.contains("open"), `${mod}: backdrop open`);
   ok(db.queries.length === 1 && db.queries[0].path === "prDcGlobal/feedback" && db.queries[0].limit === 200, `${mod}: listener limitToLast(200) di node yg benar`);
@@ -76,7 +73,6 @@ for (const [mod, o] of Object.entries(MODS)) {
   ok(items.length === 4, `${mod}: 4 entri valid (korup/null dilewati), dapat ${items.length}`);
   const users = items.map((i) => i.querySelector(".fb-board-item-user").textContent);
   const msgs = items.map((i) => i.querySelector(".fb-board-item-msg").textContent);
-  // urutan terbaru dulu: b(1762750000000=2025-11-10) vs a(2026-11-10) vs c(2026-11-12)
   ok(msgs[0] === "outbound" && msgs[1].startsWith("dari inbound") && msgs[2] === "dari rest-time" && msgs[3] === "tanpa pengirim", `${mod}: urutan campur number+ISO: ${msgs.join(" | ")}`);
   ok(users[0] === "andi@x.com" && users[1] === "budi@x.com", `${mod}: pengirim dari field user`);
   ok(users[2] === "siti", `${mod}: pengirim dari userEmail -> local-part`);
@@ -93,14 +89,11 @@ for (const [mod, o] of Object.entries(MODS)) {
   if (mod === "inventory-control" || mod === "outbound") ok(/FMT:/.test(list.innerHTML), `${mod}: pakai formatDateTimeShort milik modul`);
   else if (mod !== "inbound") ok(/\d{2}\/\d{2} \d{2}:\d{2}/.test(list.innerHTML), `${mod}: format default dd/mm hh:mm`);
 
-  // buka lagi -> gak attach listener dobel
   w.openFeedbackBoard(); ok(db.queries.length === 1, `${mod}: listener gak dobel`);
 
-  // update realtime
   db.emit({}); ok(list.innerHTML.includes("KOSONG"), `${mod}: state kosong pakai t('feedback.empty')`);
   db.emit(mixed);
 
-  // submit
   const input = w.document.getElementById("fbBoardInput"); input.value = "  halo dunia  ";
   if (o.tags) {
     w.submitFeedback();
@@ -112,7 +105,6 @@ for (const [mod, o] of Object.entries(MODS)) {
   ok(db.pushed.length === 1, `${mod}: 1 entri di-push`);
   const e = db.pushed[0].entry; ok(db.pushed[0].path === "prDcGlobal/feedback", `${mod}: path tulis benar`);
   ok(e.message === "halo dunia", `${mod}: pesan di-trim`);
-  // SEMUA modul sekarang nulis satu format yang sama
   const keys = Object.keys(e).sort().join(",");
   const expect = o.tags ? "category,createdAt,message,module,user,userEmail" : "createdAt,message,user,userEmail";
   ok(keys === expect, `${mod}: skema tulis tunggal = ${expect} (dapat ${keys})`);
@@ -123,13 +115,10 @@ for (const [mod, o] of Object.entries(MODS)) {
   ok(input.value === "", `${mod}: input dikosongkan setelah sukses`);
   ok(w.document.getElementById("fbBoardSubmitBtn").disabled === false, `${mod}: tombol aktif lagi`);
 
-  // pesan kosong -> gak push
   input.value = "   "; w.submitFeedback(); ok(db.pushed.length === 1, `${mod}: pesan kosong diabaikan`);
 
-  // gagal baca
   db.fail(new Error("denied")); ok(/errorLoad|Gagal memuat/.test(list.innerHTML), `${mod}: error baca ditampilkan`);
 
-  // Esc
   w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
   const stillOpen = w.document.getElementById("fbBoardBackdrop").classList.contains("open");
   ok(stillOpen === !o.esc, `${mod}: Esc ${o.esc ? "nutup" : "tidak diurus komponen"}`);
@@ -137,7 +126,6 @@ for (const [mod, o] of Object.entries(MODS)) {
   w.close();
 }
 
-// db belum siap -> start() balikin false lalu bisa retry
 {
   const dom = new JSDOM(html(false), { runScripts: "outside-only" }); const w = dom.window;
   w.eval(read("assets/js/common.js"));
