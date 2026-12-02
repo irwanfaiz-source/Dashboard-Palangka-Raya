@@ -1,13 +1,3 @@
-/**
- * assets/js/inventory-control/stock-import.js — Import / template bulk Stock (Excel)
- * Bagian 7/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= IMPORT / BULK TEMPLATE STOCK (Excel) =================
-  // Template dibuat sesuai kolom yang dibutuhin buat Import: Nama Asset & Qty wajib,
-  // sisanya opsional (Unit default "pcs", Min Stock auto 35% dari Qty kalau kosong).
   function downloadStockBulkTemplate() {
     if (!window.__authCanDelete) { showToast(t('inv.err.noAccessFeature'), 'err'); return; }
     const wb = XLSX.utils.book_new();
@@ -68,13 +58,13 @@
         Object.keys(stockExisting).forEach(function (k) { existingNames[normalizeAssetName(stockExisting[k].name)] = true; });
         rows.forEach(function (row, idx) {
           const name = String(row['Nama Asset'] || row['Nama'] || '').trim();
-          if (!name) return; // lewatin baris kosong
+          if (!name) return;
           const masterHit = findMasterByName(name);
           if (!masterHit) { errors.push(t('inv.err.rowNotInMaster', { row: idx + 2, name: name })); return; }
-          const canonName = masterHit.name; // auto-koreksi ke nama resmi Master (salah spasi/kapital gak ditolak)
+          const canonName = masterHit.name;
           const normName = normalizeAssetName(canonName);
           if (existingNames[normName]) { errors.push(t('inv.err.rowDuplicate', { row: idx + 2, name: name })); return; }
-          existingNames[normName] = true; // sekalian cegah dobel di dalam file itu sendiri
+          existingNames[normName] = true;
 
           const category = String(row['Kategori'] || '').trim();
           const unit = String(row['Unit'] || '').trim() || 'pcs';
