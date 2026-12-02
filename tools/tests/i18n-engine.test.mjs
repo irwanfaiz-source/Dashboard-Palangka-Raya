@@ -1,5 +1,3 @@
-// Tes engine terjemahan (assets/js/i18n-engine.js) + konfigurasi tiap modul.
-// Jalankan:  cd tools && npm install && cd .. && node tools/tests/i18n-engine.test.mjs
 import fs from "fs";
 import assert from "assert";
 import { fileURLToPath } from "url";
@@ -20,7 +18,6 @@ function win(body = "", url = "http://localhost/") {
   return w;
 }
 
-// ================= engine: unit =================
 {
   const w = win(`<select id="appLangSelect"><option value="id"></option><option value="en"></option><option value="ja"></option></select>
     <h1 data-i18n="h">Judul HTML</h1><p data-i18n="hilang">Biarkan Saya</p><i data-i18n-html="hh"></i><input data-i18n-placeholder="ph"><b data-i18n-title="tt"></b>`);
@@ -48,7 +45,6 @@ function win(body = "", url = "http://localhost/") {
   w.eval("setAppLanguage('xx')");
   ok(w.eval("I18n.lang()") === "id" && w.localStorage.getItem("pkydcAppLang") === "id", "bahasa tidak valid -> id");
 
-  // sinkron antar iframe lewat event 'storage'
   const fire = (key, val) => w.dispatchEvent(new w.StorageEvent("storage", { key, newValue: val }));
   w.eval("log.length = 0");
   fire("pkydcAppLang", "en");
@@ -58,20 +54,20 @@ function win(body = "", url = "http://localhost/") {
   ok(w.eval("log.length") === 1 && w.eval("I18n.lang()") === "en", "nilai sama / kunci lain / tidak valid / null diabaikan");
   w.close();
 }
-{ // syncAcrossTabs: false
+{
   const w = win("<h1 data-i18n='h'></h1>");
   w.eval(`var DICT={id:{h:'A'},en:{h:'B'}}; I18n.configure({ lookup: I18n.byLang(function(){return DICT;}), syncAcrossTabs: false });`);
   w.dispatchEvent(new w.StorageEvent("storage", { key: "pkydcAppLang", newValue: "en" }));
   ok(w.eval("I18n.lang()") === "id", "syncAcrossTabs:false -> event storage diabaikan");
   w.close();
 }
-{ // penyimpanan: kunci lama & nilai rusak
+{
   const mk = (setup) => { const w = new JSDOM("<body></body>", { runScripts: "outside-only", url: "http://localhost/" }).window; setup(w.localStorage); w.eval(ENGINE); w.eval("I18n.configure({ lookup: function(){ return undefined; } })"); return w; };
   ok(mk((s) => s.setItem("pr_dc_app_language", "en")).eval("I18n.lang()") === "en", "kunci lama pr_dc_app_language dibaca kalau kunci baru kosong");
   ok(mk((s) => { s.setItem("pr_dc_app_language", "en"); s.setItem("pkydcAppLang", "ja"); }).eval("I18n.lang()") === "ja", "kunci baru menang atas kunci lama");
   ok(mk((s) => s.setItem("pkydcAppLang", "rusak")).eval("I18n.lang()") === "id", "nilai tersimpan tidak valid -> id");
 }
-{ // autoStart
+{
   const w = new JSDOM("<body><h1 data-i18n='h'>x</h1><select id='appLangSelect'><option value='id'></option><option value='en'></option></select></body>", { runScripts: "outside-only", url: "http://localhost/" }).window;
   w.localStorage.setItem("pkydcAppLang", "en");
   w.eval(ENGINE);
@@ -81,7 +77,7 @@ function win(body = "", url = "http://localhost/") {
   w.close();
 }
 
-{ // subscribe: komponen bersama (mis. AppSidebar) ikut berganti bahasa
+{
   const w = win("<h1 data-i18n='h'></h1>");
   w.eval(`var DICT={id:{h:'A'},en:{h:'B'}}; var log=[];
     I18n.configure({ lookup: I18n.byLang(function(){return DICT;}), onChange: function(l){ log.push('onChange:'+l+':'+document.querySelector('h1').textContent); } });
@@ -98,7 +94,6 @@ function win(body = "", url = "http://localhost/") {
   w.close();
 }
 
-// ================= per modul: kamus asli + config asli =================
 const MODS = {
   "inbound":            { dict: "assets/js/inbound/i18n.js", name: "APP_I18N", fam: "A" },
   "inventory-control":  { dict: "assets/js/inventory-control/i18n.js", name: "APP_I18N", fam: "A" },
@@ -117,7 +112,6 @@ for (const [mod, s] of Object.entries(MODS)) {
   const html = read(`${mod}.html`);
   const dict = dictText(s.dict, s.name);
 
-  // --- cakupan key: semua data-i18n* di HTML harus ada di kamus ---
   const w0 = win();
   w0.eval(dict);
   const has = (k, l) => s.fam === "A" ? !!(w0.eval(`${s.name}[${JSON.stringify(k)}]`) || {})[l] : w0.eval(`(${s.name}[${JSON.stringify(l)}]||{})[${JSON.stringify(k)}]`) !== undefined;
@@ -130,7 +124,6 @@ for (const [mod, s] of Object.entries(MODS)) {
   }
   w0.close();
 
-  // --- setiap bahasa menghasilkan teks beda dari key mentah untuk key yang ada ---
   const w = win();
   w.eval(dict);
   const calls = [];
@@ -147,14 +140,13 @@ for (const [mod, s] of Object.entries(MODS)) {
   ok(texts[0] !== sample && texts.every((x) => typeof x === "string" && x.length), `${mod}: t('${sample}') terjemahan ada di semua bahasa`);
   ok(new Set(texts).size >= 2, `${mod}: terjemahan antar-bahasa memang beda`);
 
-  // --- hook onChange memanggil render ulang yang sama seperti dulu ---
   w.eval("__c.length = 0; setAppLanguage('en')");
   const c = w.eval("__c.slice()");
   const expected = {
-    "inbound": ["renderAll"], // hook lain (Count Head, Projection, dropdown) hilang bersama script lama; kini hanya renderAll di inbound-summary.js
+    "inbound": ["renderAll"],
     "inventory-control": ["renderForCurrentFacility"],
     "outbound": ["updateClock", "renderDashboard", "renderLogUpdateList"],
-    "performance-bagger": ["pbLogRefresh", "pbStatsRefresh", "FeedbackBoard.render"], // renderThTotalHeader/renderPbTable hanya kalau elemennya ada
+    "performance-bagger": ["pbLogRefresh", "pbStatsRefresh", "FeedbackBoard.render"],
     "rest-time": ["refreshDynamicModuleTexts"],
   }[mod];
   ok(JSON.stringify(c) === JSON.stringify(expected), `${mod}: onChange memanggil ${expected.join(", ")} (dapat ${c.join(", ")})`);
