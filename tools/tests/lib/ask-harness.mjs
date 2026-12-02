@@ -1,13 +1,9 @@
-// Harness karakterisasi untuk askAgent() (assets/js/report-agent/*). Dipakai oleh tools/tests/ask-agent.test.mjs.
-// Memuat halaman Odyssey di jsdom (script lokal DIJALANKAN, library CDN diganti stub), memalsukan fetch
-// & fungsi UI/Firebase sebagai PEREKAM, lalu menjalankan skenario dan mengembalikan "trace":
-// semua panggilan ke fungsi luar + semua request ke proxy AI + keadaan akhir riwayat chat.
 import fs from "fs";
 import path from "path";
 import { JSDOM, VirtualConsole, ResourceLoader } from "jsdom";
 
 process.env.TZ = "Asia/Jakarta";
-const FIXED_ISO = "2026-11-18T03:00:00.000Z"; // 10:00 WIB
+const FIXED_ISO = "2026-11-18T03:00:00.000Z";
 
 function makeStub() {
   const f = function () {};
@@ -55,7 +51,6 @@ export async function loadWindow(root) {
   return dom.window;
 }
 
-// ---------- fixture state (non-kosong & berbeda-beda) ----------
 function fixtures(w) {
   const trips = w.generateMockData();
   return {
@@ -80,7 +75,6 @@ function fixtures(w) {
   };
 }
 
-// ---------- jalankan satu skenario ----------
 export async function runScenario(root, sc) {
   const w = await loadWindow(root);
   const trace = [];
@@ -88,11 +82,9 @@ export async function runScenario(root, sc) {
   const J = (x) => JSON.parse(JSON.stringify(x === undefined ? null : x, (k, v) => (v === undefined ? "__undefined__" : typeof v === "function" ? "__fn__" : v)));
   const rec = (name, args) => trace.push({ call: name, args: J(args) });
 
-  // UI & efek samping luar -> perekam
   for (const n of ["addMessage", "addTyping", "removeTyping", "scheduleSaveSession", "renderInventoryActionConfirmCard", "renderRestActionConfirmCard"]) {
     w[n] = function () { rec(n, [...arguments]); };
   }
-  // pembangun data (TIDAK diubah oleh refactor) -> stub yang mengembalikan turunan argumennya
   w.computeConvoyGroups = function (trips) { rec("computeConvoyGroups", [trips]); return trips.filter((t) => t.ataDest).length >= 2 ? [{ convoyKe: 1, tanggal: "2026-11-18", jumlah: trips.length }] : []; };
   w.computeRestAssetLiveStatus = function (a, b, c, d) { rec("computeRestAssetLiveStatus", [a, b, c, d]); return { stub: "restLive", n: [a.length, b.length, Object.keys(c).length, Object.keys(d).length] }; };
   w.buildOutboundSummary = function (raw) { rec("buildOutboundSummary", [raw]); return { stub: "outbound", rawCount: raw.length, first: raw[0] || null }; };
@@ -100,12 +92,10 @@ export async function runScenario(root, sc) {
   w.buildInventoryControlSummary = function (a, b, c, d) { rec("buildInventoryControlSummary", [a, b, c, d]); return { stub: "inv", n: [Object.keys(a).length, Object.keys(b).length, Object.keys(c).length, Object.keys(d).length] }; };
   w.classifyModulesWithAI = async function (q) { rec("classifyModulesWithAI", [q]); if (sc.classifyThrows) throw new Error(sc.classifyThrows); return sc.classify || []; };
 
-  // state
   const fx = Object.assign(fixtures(w), sc.state || {});
   w.__fx = JSON.parse(JSON.stringify(fx));
   w.eval(Object.keys(fx).map((k) => `${k} = __fx.${k};`).join("\n") + `\nchatHistory = ${JSON.stringify(sc.history || [])};`);
 
-  // dropdown model
   let sel = w.document.getElementById("modelSelect");
   if (sc.noModelSelect) { if (sel) sel.remove(); }
   else {
@@ -114,7 +104,6 @@ export async function runScenario(root, sc) {
     sel.value = sc.model || "";
   }
 
-  // fetch -> perekam + respons terskrip
   let i = 0;
   w.fetch = async (url, opts) => {
     fetches.push({ url, method: opts && opts.method, headers: opts && opts.headers, body: opts && opts.body ? JSON.parse(opts.body) : null });
