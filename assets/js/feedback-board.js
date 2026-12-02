@@ -1,45 +1,11 @@
-/**
- * assets/js/feedback-board.js
- * ------------------------------------------------------------------
- * Papan "Saran & Masukan" — SATU implementasi buat semua modul.
- * Dulu ada 5 salinan (inbound, inventory-control, outbound,
- * performance-bagger, rest-time) yang beda-beda tipis dan bikin data
- * di node Firebase `prDcGlobal/feedback` nggak konsisten.
- *
- * Dimuat SETELAH common.js (butuh escapeHtml). Tiap modul punya
- * assets/js/<modul>/feedback-config.js yang manggil FeedbackBoard.configure().
- *
- * PEMBACA (render) sengaja toleran, karena data di node ini ditulis oleh
- * modul-modul dengan format beda:
- *   - createdAt : angka epoch (perf-bagger, rest-time) ATAU string ISO (lainnya)
- *   - pengirim  : `user` (nama/email) ATAU `userEmail`
- *   - module/category : opsional (cuma dari inbound & inventory-control)
- *
- * PENULIS (submit) nulis SATU format di semua modul (lihat defaultBuildEntry):
- *   { message, user, userEmail, createdAt (epoch ms), module?, category? }
- * Firebase Rules node ini gak punya .validate, jadi format baru aman.
- *
- * Opsi configure():
- *   getDb       : () => database Firebase           (default firebase.database())
- *   buildEntry  : ({message,module,category}) => objek yang di-push  (opsional, default: format tunggal)
- *   formatTime  : (Date) => string                  (default dd/mm hh:mm)
- *   showTags    : tampilkan label module/category   (default false)
- *   focusOnOpen : fokus ke kolom input pas dibuka   (default true)
- *   escToClose  : tombol Esc nutup papan            (default false)
- *
- * Fungsi global di bawah (openFeedbackBoard, closeFeedbackBoard,
- * submitFeedback) dipertahankan karena dipanggil dari onclick di HTML.
- */
 var FeedbackBoard = (function () {
   'use strict';
 
   var ROOT = 'prDcGlobal/feedback';
-  var LIMIT = 200; // cukup 200 terbaru, gak narik seluruh histori tiap buka
+  var LIMIT = 200;
 
   function pad2(n) { return String(n).padStart(2, '0'); }
 
-  // Format tulis tunggal. `user` = nama tampilan (atau email), `userEmail` = email,
-  // `createdAt` = epoch ms (angka, jadi urutan & .indexOn createdAt konsisten).
   function defaultBuildEntry(f) {
     var email = window.__authUserEmail || null;
     var name = null;
@@ -71,8 +37,6 @@ var FeedbackBoard = (function () {
 
   function el(id) { return document.getElementById(id); }
 
-  // Ambil teks dari t() milik halaman; kalau key-nya belum ada di kamus
-  // modul itu (t() balikin key mentah), pakai teks cadangan.
   function tr(key, fallback) {
     try {
       if (typeof t === 'function') {
@@ -88,7 +52,6 @@ var FeedbackBoard = (function () {
     else alert(message);
   }
 
-  // createdAt bisa number ATAU string ISO. Jadikan angka biar sortir gak crash.
   function createdAtToTime(v) {
     if (typeof v === 'number') return v;
     if (typeof v === 'string') { var n = new Date(v).getTime(); return isNaN(n) ? 0 : n; }
@@ -128,9 +91,6 @@ var FeedbackBoard = (function () {
     if (list) list.innerHTML = emptyHtml(text);
   }
 
-  // Gambar ulang list (+ preview dashboard kalau halamannya punya).
-  // Aman dipanggil kapan aja, mis. pas ganti bahasa. Sebelum data pertama
-  // datang, list dibiarkan (teks "memuat" dari HTML tetap tampil).
   function render() {
     if (!loaded) return;
     var empty = emptyHtml(tr('feedback.empty', 'Belum ada saran.'));
@@ -140,8 +100,6 @@ var FeedbackBoard = (function () {
     if (preview) preview.innerHTML = entries.length ? entries.slice(0, 5).map(itemHtml).join('') : empty;
   }
 
-  // Pasang listener real-time SEKALI. Aman dipanggil berulang; kalau database
-  // belum siap, balikin false dan bisa dicoba lagi nanti (mis. pas dibuka).
   function start() {
     if (attached) return true;
     var db;
@@ -200,7 +158,6 @@ var FeedbackBoard = (function () {
     var moduleVal = moduleSel ? moduleSel.value : '';
     var categoryVal = categorySel ? categorySel.value : '';
 
-    // Halaman yang punya pilihan Modul & Kategori mewajibkan keduanya.
     if ((moduleSel || categorySel) && (!moduleVal || !categoryVal)) {
       notify(tr('feedback.err.selectModuleCategory', 'Pilih Modul dan Kategori dulu.'), 'err');
       return;
@@ -255,7 +212,6 @@ var FeedbackBoard = (function () {
   };
 })();
 
-// Dipanggil dari atribut onclick/onkeydown di HTML — jangan diganti namanya.
 function openFeedbackBoard() { FeedbackBoard.open(); }
 function closeFeedbackBoard() { FeedbackBoard.close(); }
 function submitFeedback() { FeedbackBoard.submit(); }
