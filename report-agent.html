@@ -8,19 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-<!-- Firebase SDK — sama persis pola yang dipakai di inbound.html / outbound.html.
-     auth-guard.js yang nyimpen firebaseConfig asli & handle login redirect.
-     Taruh file ini di folder project yang SAMA dengan auth-guard.js biar konek otomatis.
-     Chat AI-nya manggil Google Gemini API lewat proxy Netlify Function di
-     netlify/functions/gemini-proxy.js — API key disimpan aman di server
-     (env variable GEMINI_API_KEY), gak pernah ke-expose di browser. -->
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 
-<!-- Markdown render + syntax highlight blok kode. Dipakai buat nge-render
-     balasan agent (bold/italic/list/link/code fence) jadi HTML beneran,
-     bukan teks polos kayak sebelumnya. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
@@ -30,21 +21,8 @@
 <body>
 <div class="wrap">
 
-  <!-- Header "The Odyssey" DIHAPUS dari sini — judulnya sekarang cuma
-       ditampilin sekali di title bar popup (index.html), biar area di bawah
-       ini (chat-panel) bisa FULL kepake buat percakapan, gak keulang 2x.
-       #statusLine ("mode: mock data") masih dipertahanin di script bawah
-       lewat elemen tersembunyi biar kode JS yang nulis ke situ gak error
-       karena elemen ilang. -->
   <div class="sub" id="statusLine" style="display:none;">mode: mock data</div>
 
-  <!-- Topbar (stat "N trip tercatat" + tombol "Refresh Data") juga DISEMBUNYIIN
-       dari sini — tombol "Refresh Data"-nya udah dipindah ke title bar popup
-       di index.html (biar sebaris sama "The Odyssey"), dan klik di sana
-       nge-postMessage ke sini (lihat listener "odysseyRefresh" di script
-       bawah) buat manggil loadData() yang sama persis. Elemen-elemen di
-       dalam sini dibiarin tetep ada (bukan dihapus) biar kode JS yang masih
-       nulis ke situ (quickStat, refreshBtn) gak error. -->
   <div class="topbar" style="display:none;">
     <span class="stat" id="quickStat"><b>0</b> trip tercatat</span>
     <div class="spacer"></div>
@@ -52,9 +30,6 @@
   </div>
 
   <div class="main-row">
-    <!-- Sidebar riwayat sesi chat — default ketutup (lihat class "hidden"), dibuka
-         lewat tombol 🗂 di header biar area chat gak keambil ruang kalau gak dipake.
-         Isinya di-fetch dari Firebase (per-user, lihat ODYSSEY_CHAT_ROOT di script). -->
     <div class="sessions-sidebar hidden" id="sessionsSidebar">
       <div class="sessions-sidebar-header">
         <span>Riwayat Chat</span>
