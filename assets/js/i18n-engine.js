@@ -1,33 +1,3 @@
-/**
- * assets/js/i18n-engine.js
- * ------------------------------------------------------------------
- * Engine terjemahan SATU untuk semua modul. Dulu ada dua keluarga kode
- * yang beda-beda tipis:
- *   - inbound / inventory-control / outbound : kamus APP_I18N { kunci: { id, en, ja, zh } }
- *   - performance-bagger / rest-time         : kamus I18N_DICT { id: {kunci: teks}, en: {...} }
- *
- * Kamusnya sendiri TIDAK diubah (tetap di file i18n modul masing-masing).
- * Yang dipakai bareng: t(), setAppLanguage(), penerapan teks statis, pemilih
- * bahasa (#appLangSelect), dan penyimpanan bahasa.
- *
- * Tiap modul punya assets/js/<modul>/i18n-config.js yang manggil I18n.configure():
- *   lookup    : (key, lang) => teks | undefined   (pakai I18n.byKey / I18n.byLang)
- *   onChange  : dipanggil SETELAH ganti bahasa — render ulang konten dinamis
- *   onStart   : dipanggil sekali setelah teks statis pertama kali diterapkan
- *   autoStart : true = otomatis start() saat DOM siap
- *   langs / defaultLang / storageKey / legacyKeys / syncAcrossTabs (lihat cfg di bawah)
- * Komponen bersama yang perlu ikut berganti bahasa memakai I18n.subscribe(fn) (dipanggil setelah onChange).
- *
- * Atribut HTML yang diterapkan: data-i18n (teks), data-i18n-html (innerHTML),
- * data-i18n-placeholder, data-i18n-title. Kalau sebuah key gak ada di kamus,
- * teks bawaan di HTML dibiarkan (gak ditimpa nama key mentah).
- *
- * Bahasa disimpan di localStorage 'pkydcAppLang' dan DIPAKAI BERSAMA semua
- * modul. Pilihan lama performance-bagger / rest-time ('pr_dc_app_language')
- * tetap dibaca sekali kalau kunci baru belum ada. Saat bahasa diganti di satu
- * modul, modul lain yang sedang terbuka (iframe) ikut berganti lewat event
- * 'storage' (matikan dengan syncAcrossTabs: false).
- */
 var I18n = (function () {
   'use strict';
 
@@ -80,7 +50,6 @@ var I18n = (function () {
     Array.prototype.forEach.call(document.querySelectorAll(selector), fn);
   }
 
-  // Terapkan teks ke semua elemen statis yang punya atribut data-i18n*.
   function apply() {
     var l = lang();
     document.documentElement.lang = l;
@@ -105,7 +74,6 @@ var I18n = (function () {
     if (sel) sel.value = lang();
   }
 
-  // Panggil sekali pas halaman siap: terapkan bahasa tersimpan + samakan dropdown.
   function start() {
     apply();
     syncSelect();
@@ -124,7 +92,6 @@ var I18n = (function () {
     listeners.forEach(function (fn) { try { fn(l); } catch (e) { console.error('I18n.subscribe:', e); } });
   }
 
-  // Komponen bersama (mis. AppSidebar) mendaftar di sini untuk ikut berganti teks saat bahasa diganti.
   function subscribe(fn) { if (typeof fn === 'function') listeners.push(fn); }
 
   function configure(opts) {
@@ -144,9 +111,7 @@ var I18n = (function () {
     }
   }
 
-  // Pencari teks buat dua format kamus. Fallback ke bahasa default kalau
-  // terjemahan di bahasa aktif belum ada.
-  function byKey(getDict) {          // { kunci: { id: '..', en: '..' } }
+  function byKey(getDict) {
     return function (key, l) {
       var e = getDict()[key];
       if (!e) return undefined;
@@ -154,7 +119,7 @@ var I18n = (function () {
       return e[cfg.defaultLang] != null ? e[cfg.defaultLang] : undefined;
     };
   }
-  function byLang(getDict) {         // { id: { kunci: '..' }, en: { ... } }
+  function byLang(getDict) {
     return function (key, l) {
       var d = getDict();
       if (d[l] && d[l][key] !== undefined) return d[l][key];
@@ -176,6 +141,5 @@ var I18n = (function () {
   };
 })();
 
-// Dipanggil dari kode modul & atribut onchange di HTML — jangan diganti namanya.
 function t(key, params) { return I18n.t(key, params); }
 function setAppLanguage(lang) { I18n.setLang(lang); }
