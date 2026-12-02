@@ -6,12 +6,9 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <title>Inbound - Internal Palangka Raya DC</title>
   <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚚</text></svg>">
-  <!-- PapaParse CDN for CSV parsing -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-  <!-- jsPDF + AutoTable buat Export PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <!-- FIREBASE SDK (app+auth dibutuhkan auth-guard.js, database dibutuhkan buat sync LH Tracking & Forecast MP) -->
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
@@ -32,12 +29,10 @@
 
 <script src="assets/js/inbound/i18n.js"></script>
 
-<!-- ==== SIDEBAR NAVIGASI ANTAR MODUL ==== -->
 <button class="hamburger-btn" onclick="toggleAppSidebar()" title="Buka Menu" data-i18n-title="sidebar.openMenu">☰</button>
 <div class="sidebar-backdrop" id="appSidebarBackdrop" onclick="toggleAppSidebar()"></div>
 <nav class="app-sidebar" id="appSidebar"></nav>
 
-<!-- ==== PAPAN SARAN & MASUKAN (realtime, 1 papan sama buat semua modul) ==== -->
 <div class="fb-board-backdrop" id="fbBoardBackdrop" onclick="if(event.target===this) closeFeedbackBoard()">
   <div class="fb-board-card">
     <div class="fb-board-header">
@@ -157,7 +152,6 @@
   </div>
 </div>
 
-<!-- ===== Modal Preview Export PDF ===== -->
 <div class="exp-backdrop" id="expModal" onclick="if (event.target === this) closeExportPreview()">
   <div class="exp-box" role="dialog" aria-modal="true" aria-labelledby="expTitle">
     <div class="exp-head">
