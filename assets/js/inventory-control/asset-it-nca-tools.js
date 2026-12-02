@@ -1,12 +1,4 @@
-/**
- * assets/js/inventory-control/asset-it-nca-tools.js — Label QR + export/import Excel Asset IT & NCA
- * Bagian 10/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= QR CODE / LABEL (khusus Asset NCA) =================
-  let qrLabelCurrentAsset = null;
+ let qrLabelCurrentAsset = null;
   function openQrLabelModal(id) {
     const asset = getAssetItNcaData()[id];
     if (!asset) return;
@@ -27,7 +19,6 @@
     document.getElementById('qrLabelModalBackdrop').classList.remove('open');
   }
 
-  // Cetak label kecil (QR + nama + serial) lewat window print terpisah, siap tempel di fisik asset.
   function printQrLabel() {
     if (!qrLabelCurrentAsset) return;
     const wrap = document.getElementById('qrCodeCanvasWrap');
@@ -46,10 +37,6 @@
     w.document.close();
   }
 
-  // ================= EXPORT / IMPORT / BULK TEMPLATE ASSET IT & NCA (Excel) =================
-  // Export ngikutin filter (search & Jenis) yang lagi aktif di tabel — jadi yang
-  // ke-download = persis yang lagi ditampilin di layar. Export ini kebuka buat
-  // semua orang (bukan cuma admin), soalnya cuma baca data, bukan ubah.
   function exportAssetItNcaExcel() {
     if (typeof XLSX === 'undefined') { showToast('Library Excel belum ke-load, coba refresh halaman.', 'err'); return; }
     const data = getAssetItNcaData();
