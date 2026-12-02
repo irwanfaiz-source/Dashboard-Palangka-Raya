@@ -1,14 +1,4 @@
-/**
- * assets/js/inventory-control/asset-master.js — Master Nama Asset (tabel, modal, seed, hapus)
- * Bagian 6/15 dari inventory-control (dulu satu file main.js). Dimuat berurutan oleh inventory-control.html;
- * urutan script penting. Cari fungsi lewat docs/CODE-MAP.md.
- *
- */
-
-  // ================= MASTER NAMA ASSET =================
-  // Daftar baku nama asset (cabang Firebase inventoryControl/{facility}/assetMaster).
-  // Stock & Import Excel cuma boleh pakai nama dari daftar ini → gak ada salah ketik / input dobel.
-  const DEFAULT_ASSET_MASTER = [
+ const DEFAULT_ASSET_MASTER = [
     'Barcode Label - AWB (100 x 100)',
     'Barcode Label - TO (50 x 100)',
     'Bubble Wrap',
@@ -44,7 +34,6 @@
   }
   function masterSampleName(i) { return masterSortedNames()[i] || 'Nama dari Master'; }
 
-  // Hitung berapa entry Stock yang pakai nama tertentu (>1 = dobel)
   function countStockByNormName() {
     const stock = getStockData();
     const out = {};
@@ -55,8 +44,6 @@
     return out;
   }
 
-  // Isi dropdown "Nama Asset" di modal Tambah/Edit Stock dari Master.
-  // extraLegacyName: nama lama di Stock yang belum ada di Master (biar tetap bisa diedit).
   function populateAssetNameSelect(extraLegacyName) {
     const sel = document.getElementById('assetNameInput');
     if (!sel) return;
@@ -113,7 +100,6 @@
       tbody.innerHTML = html;
     }
 
-    // Nama di Stock yang belum masuk Master (data lama) → bisa langsung ditambahin sekali klik
     const box = document.getElementById('assetMasterLegacyBox');
     const stock = getStockData();
     const seen = {}; const legacy = [];
@@ -173,7 +159,6 @@
     const dupId = Object.keys(data).find(function (k) { return k !== id && normalizeAssetName(data[k].name) === norm; });
     if (dupId) { msgEl.className = 'form-msg err'; msgEl.innerText = t('inv.err.masterDuplicate', { name: data[dupId].name }); return; }
 
-    // Ganti nama cuma boleh kalau belum kepakai di Stock (riwayat usage nyimpen nama asset)
     const old = id ? data[id] : null;
     if (old && normalizeAssetName(old.name) !== norm && (countStockByNormName()[normalizeAssetName(old.name)] || 0) > 0) {
       msgEl.className = 'form-msg err'; msgEl.innerText = t('inv.err.masterInUseRename', { name: old.name }); return;
@@ -216,7 +201,6 @@
     });
   }
 
-  // Tambah banyak nama sekaligus dari daftar awal (yang udah ada dilewatin)
   function seedAssetMaster() {
     if (!window.__authCanDelete) { showToast('🚫 ' + t('inv.err.noAccessEditStock'), 'err'); return; }
     const todo = DEFAULT_ASSET_MASTER.filter(function (n) { return !findMasterByName(n); });
@@ -239,7 +223,6 @@
     });
   }
 
-  // Satu klik: masukin nama dari Stock (data lama) ke Master, bawa kategori & unit-nya
   function addMasterFromStockName(name) {
     if (!window.__authCanDelete) { showToast('🚫 ' + t('inv.err.noAccessEditStock'), 'err'); return; }
     if (findMasterByName(name)) return;
@@ -257,7 +240,6 @@
     }).catch(function (e) { showToast(t('inv.err.savePrefix') + e.message, 'err'); });
   }
 
-  // Pilih nama di modal Tambah Stock → kategori & unit ke-isi otomatis dari Master (cuma buat asset baru)
   document.getElementById('assetNameInput').addEventListener('change', function () {
     if (document.getElementById('assetModalId').value) return;
     const m = findMasterByName(this.value);
